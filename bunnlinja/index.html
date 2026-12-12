@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bunnlinja</title>
+<meta name="claude:search" content="Bunnlinja er et gehørspill for å høre bassganger og akkordprogresjoner. Du hører en kort progresjon og trykker inn hvilket skalatrinn bassen står på for hver akkord, gjennom 20 nivåer fra I–V til lånte akkorder, omvendinger, sekundærdominanter og gåbass. Fargede brikker per skalatrinn i nordisk, leken stil, med øvingsmodus, stjerner, treffkart og en Rush-modus på tid.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rask, tørr og vennlig – en treningsapp med glimt i øyet
+   IDEA: fargede trykkbrikker som på en norsk designplakat; hvert skalatrinn har sin faste farge
+   PICTURE: selve spillbrettet – brikkerad for progresjonen og et tastatur av skalatrinn
+   COLOUR and TYPE: varm off-white og blekk, sju flate trinnfarger (b-trinn skravert); Schibsted Grotesk
+   LAYOUT: mobil først, én oppgave per skjerm, alle kontroller i tommelsonen */
+:root{color-scheme:light dark;--bg:light-dark(#F4F0E7,#141317);--ink:light-dark(#17161A,#F2EEE6);--mut:light-dark(#6E695F,#A39E95);--card:light-dark(#EAE4D7,#211F25);--line:light-dark(#D6CDBC,#3A3640)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:780px;margin:0 auto;padding:20px 18px 48px}
+h1,h2,h3,h4{margin:0;line-height:1.05;text-wrap:balance}
+.mut{color:var(--mut)}[hidden]{display:none!important}
+.d{background:var(--c);color:var(--t);position:relative;overflow:hidden}
+.d.fl::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.32) 0 3px,transparent 3px 9px);pointer-events:none}
+.btn{min-height:52px;padding:0 22px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.pill{min-height:44px;padding:0 15px;border-radius:999px;background:var(--card);font-size:15px;font-weight:600}
+.stars{color:#E9B514;letter-spacing:2px}.stars span{color:var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="home" class="wrap">
+<style>
+.hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hd h1{font-size:clamp(46px,11vw,68px);font-weight:800;letter-spacing:-.03em}
+.lede{margin:8px 0 0;max-width:38ch;font-size:17px}
+.ico{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.logo{width:100%;height:auto;display:block;margin:18px 0 20px}
+.logo rect.b{transform-box:fill-box;transform-origin:bottom;animation:up .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes up{from{transform:scaleY(0)}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:18px}
+.day{display:flex;gap:16px;align-items:center}.ring{width:96px;height:96px;flex:none}
+.day b{font-size:22px;display:block;line-height:1.1}
+.cont .k{font-size:14px;font-weight:600;color:var(--mut)}
+.cont h3{font-size:28px;margin:4px 0 6px}.cont p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 14px}
+.chip{border-radius:8px;padding:2px 8px;font-size:13px;font-weight:800}
+.rush{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:center}
+.rush h3{font-size:24px}.rush p{margin:4px 0 10px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.step{display:flex;align-items:center;background:var(--bg);border-radius:999px}
+.step button{width:44px;height:44px;font-size:20px;font-weight:800}.step span{font-weight:600;font-size:15px;padding:0 4px;white-space:nowrap}
+.seg{display:flex;background:var(--bg);border-radius:999px;padding:3px}
+.seg button{min-height:38px;padding:0 13px;border-radius:999px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.rush{grid-template-columns:minmax(0,1fr)}}
+.sec{margin:30px 0 10px;font-size:24px}
+.hm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+@media(max-width:600px){.hm{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.hm div{border-radius:10px;padding:8px 2px;text-align:center;font-weight:800;font-size:16px;line-height:1.15}
+.hm small{display:block;font-size:12px;font-weight:600}
+.hm .no{background:transparent;color:var(--mut);box-shadow:inset 0 0 0 2px var(--line)}.hm .no::after{display:none}
+.wl{display:flex;align-items:baseline;gap:10px;margin:26px 0 10px}.wl h3{font-size:22px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.lvl{text-align:left;background:var(--card);border-radius:18px;padding:14px 14px 12px;display:grid;gap:4px;align-content:start}
+.lvl:disabled{opacity:.45;cursor:default}
+.lvl .tp{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);font-weight:600}
+.lvl h4{font-size:19px}.lvl p{margin:0;font-size:14px;color:var(--mut);line-height:1.35}
+.lvl .chips{margin:6px 0 0}
+.foot{margin-top:28px;font-size:14px}
+</style>
+<div class="hd">
+  <div><h1>Bunnlinja</h1><p class="lede">Hør bassen, så hører du progresjonen. Trykk inn hvilket skalatrinn bassen står på – ett per akkord.</p></div>
+  <button class="ico" data-a="set" aria-label="Innstillinger"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+</div>
+<svg class="logo" viewBox="0 0 700 120" aria-hidden="true" id="logo"></svg>
+<div class="row">
+  <div class="card day"><svg class="ring" viewBox="0 0 100 100" id="ring"></svg><div id="dayt"></div></div>
+  <div class="card cont" id="cont"></div>
+</div>
+<div class="card rush" id="rush"></div>
+<h2 class="sec">Treffkart</h2>
+<p class="mut" style="margin:-4px 0 10px">Hvor ofte du treffer bassen på hvert trinn.</p>
+<div class="hm" id="hm"></div>
+<div id="map"></div>
+<p class="foot mut">Bruk hodetelefoner eller en høyttaler med litt bunn. Hører du ingenting på iPhone, sjekk lydløs-bryteren. På tastatur: 1–7 for trinn, mellomrom spiller av, Enter sjekker.</p>
+</section>
+
+<section id="play" class="wrap" hidden>
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.bar h2{font-size:17px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.f{background:#2E9C5A}.dots i.h{background:#E9B514}.dots i.m{background:#E4432D}
+.rt{display:flex;align-items:baseline;gap:12px;font-weight:800}.rt b{font-size:22px}.rt span{color:#E4432D}
+.tbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 0}.tbar i{display:block;height:100%;background:var(--ink);width:100%}
+.stage{display:grid;justify-items:center;gap:12px;padding:18px 0 4px;text-align:center}
+#pb{width:96px;height:96px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;position:relative}
+#pb.on::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--ink);animation:ring 1s ease-out infinite}
+@keyframes ring{from{opacity:.7;transform:scale(.92)}to{opacity:0;transform:scale(1.25)}}
+#st{font-size:20px;font-weight:600;min-height:1.5em;margin:0}
+.helps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#slots{display:flex;gap:8px;justify-content:center;margin:20px 0 12px}
+.sl{flex:1 1 0;max-width:96px;height:clamp(74px,22vw,96px);border-radius:18px;display:grid;place-content:center;justify-items:center;transition:transform .15s}
+.sl.empty{box-shadow:inset 0 0 0 2.5px var(--line)}
+.sl.empty::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--line)}
+.sl.cur{outline:3px solid var(--ink);outline-offset:3px}
+.sl b{font-size:clamp(26px,7vw,36px);font-weight:800;line-height:1}
+.sl small{font-size:13px;font-weight:600;opacity:.9;margin-top:2px}
+.sl.on{transform:translateY(-9px)}.sl.empty.on{background:var(--card)}
+.sl.ok{animation:pop .35s}.sl.bad,.sl.half{animation:shake .4s}
+.sl i{position:absolute;top:5px;right:5px;font-style:normal;font-size:12px;font-weight:800;text-decoration:line-through;background:var(--bg);color:var(--ink);border-radius:6px;padding:0 5px;z-index:1}
+@keyframes pop{50%{transform:scale(1.1)}}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#ch{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+#ch span{font-weight:600;color:var(--mut);margin-right:4px}
+.ch{min-width:66px;min-height:46px;border-radius:12px;box-shadow:inset 0 0 0 2.5px var(--ink);font-weight:800;font-size:18px}
+#pad{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px;margin-top:6px}
+.pk{height:70px;border-radius:16px;font-weight:800;font-size:27px;transition:transform .08s}.pk:active{transform:scale(.93)}
+#act{width:100%;margin-top:14px;min-height:58px}#act:disabled{opacity:.28;cursor:default}
+#info{min-height:1.5em;text-align:center;margin:12px 0 0;color:var(--mut);font-size:15px}
+.pt{position:absolute;width:11px;height:11px;border-radius:50%;pointer-events:none;z-index:9;animation:pt .75s ease-out forwards}
+.pt:nth-child(odd){border-radius:3px}
+@keyframes pt{to{transform:translate(var(--x),var(--y)) rotate(160deg) scale(.2);opacity:0}}
+</style>
+<div class="bar">
+  <button class="ico" id="back" aria-label="Tilbake"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h2 id="pt"></h2><div id="top"></div>
+</div>
+<div id="tb"></div>
+<div class="stage">
+  <button id="pb" aria-label="Spill av"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+  <p id="st"></p>
+  <div class="helps" id="hb">
+    <button class="pill" data-h="cad">Kadens</button>
+    <button class="pill" data-h="bass">Bare bass</button>
+    <button class="pill" data-h="slow">Sakte</button>
+  </div>
+</div>
+<div id="slots"></div>
+<div id="ch"></div>
+<div id="pad"></div>
+<button class="btn" id="act">Sjekk</button>
+<p id="info"></p>
+</section>
+
+<section id="end" class="wrap" hidden>
+<style>
+#endc{text-align:center;padding-top:6vh;display:grid;justify-items:center;gap:10px}
+#endc .big{font-size:clamp(72px,20vw,120px);font-weight:800;letter-spacing:-.04em}
+#endc .stars{font-size:44px}
+#endc p{margin:0;max-width:34ch}
+#endc .nb{font-weight:800;font-size:20px;color:#E4432D}
+.bts{display:grid;gap:10px;width:min(100%,360px);margin-top:18px}
+</style>
+<div id="endc"></div>
+</section>
+
+<div id="sheet" hidden>
+<style>
+#sheet{position:fixed;inset:0;background:rgba(10,10,12,.45);display:grid;align-items:end;justify-items:center;z-index:20}
+.shin{background:var(--bg);width:min(100%,560px);border-radius:24px 24px 0 0;padding:22px 18px 28px;display:grid;gap:8px}
+.shin h3{font-size:24px;margin-bottom:6px}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;min-height:52px;padding:6px 0;border-bottom:1.5px solid var(--line)}
+.tg i{width:48px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.tg i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg[aria-pressed=true] i{background:#2E9C5A}.tg[aria-pressed=true] i::after{transform:translateX(20px)}
+#rst{color:#E4432D;font-weight:600;text-align:left;min-height:48px}
+</style>
+<div class="shin" role="dialog" aria-label="Innstillinger"><h3>Innstillinger</h3><div id="tgs"></div><button id="rst">Nullstill all fremgang</button><button class="btn" data-a="close">Ferdig</button></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const NM=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const DG=['1','♭2','2','♭3','3','4','♯4','5','♭6','6','♭7','7'];
+const CL=['#E4432D','#EE8B2A','#EE8B2A','#F1BF1C','#F1BF1C','#2E9C5A','#2E9C5A','#2D5AD6','#7A4FCF','#7A4FCF','#DB5A9C','#DB5A9C'];
+const DK=new Set([1,2,3,4]),FL=new Set([1,3,6,8,10]);
+const ts=s=>`style="--c:${CL[s]};--t:${DK.has(s)?'#17161A':'#fff'}"`;
+const Q={maj:[0,4,7],min:[0,3,7],dom:[0,4,7,10]};
+const CH={I:[0,'maj'],ii:[2,'min'],iii:[4,'min'],IV:[5,'maj'],V:[7,'maj'],vi:[9,'min'],i:[0,'min'],iv:[5,'min'],v:[7,'min'],bIII:[3,'maj'],bVI:[8,'maj'],bVII:[10,'maj'],'I/3':[0,'maj',4],'V/7':[7,'maj',4],'I/5':[0,'maj',7],II:[2,'maj'],III:[4,'maj'],I7:[0,'dom'],V7:[7,'dom']};
+const rn=c=>c.replace(/^b/,'♭');
+const bassOf=c=>(CH[c][0]+(CH[c][2]||0))%12;
+const W=[
+ ['Dur',[
+  ['Hjemme eller borte','Grunntonen eller kvinten? Kjenn tyngdekraften mot 1.',['I','V'],3,8,84],
+  ['Tre akkorder','Firern kommer inn. I–IV–V er grunnmuren i rock og pop.',['I','IV','V'],4,8,84],
+  ['Sekseren','vi gir mollfarge – bassen går ned en liten ters fra hjem.',['I','IV','V','vi'],4,6,88],
+  ['Toeren','ii ligger et steg over hjem og drar mot V.',['I','ii','IV','V','vi'],4,5,88],
+  ['Treeren','iii er den sjeldneste – og den lureste.',['I','ii','iii','IV','V','vi'],4,4,92],
+  ['Hele familien','Alle seks, lengre rekker, bassen lenger bak i miksen.',['I','ii','iii','IV','V','vi'],5,2,96]]],
+ ['Moll',[
+  ['Moll hjemme','Ny tyngdekraft: i, iv og v.',['i','iv','v'],4,6,84,{m:1}],
+  ['Popmoll','♭III, ♭VI og ♭VII – lyden av tusen refrenger.',['i','bIII','iv','bVI','bVII'],4,5,90,{m:1}],
+  ['v eller V?','Samme bass, ulik akkord. Velg bass først, så farge.',['i','iv','v','V','bVI','bVII'],4,4,90,{m:1}]]],
+ ['Lånte akkorder',[
+  ['Flatsjuer’n','♭VII i dur – rockens favorittgjest.',['I','IV','V','vi','bVII'],4,4,92],
+  ['Mollfirer','IV eller iv? Bassen er lik, sukket er det ikke.',['I','IV','iv','V','vi'],4,3,88],
+  ['Mørke gjester','♭III og ♭VI lånt fra moll.',['I','IV','V','bIII','bVI','bVII'],4,3,92]]],
+ ['Omvendinger',[
+  ['Tersen i bunn','Bassen på 3: er det iii eller I/3?',['I','I/3','iii','IV','V','vi'],4,3,88],
+  ['Ledetonen','V/7 lar bassen gli ned 1–7–6.',['I','V/7','vi','IV','V','I/3'],4,2,88],
+  ['Kvint i bunn','I/5 eller V? Hør hva som ligger over bassen.',['I','I/5','ii','IV','V'],4,2,88]]],
+ ['Sekundærdominanter',[
+  ['Dobbeldominant','II i dur drar mot V.',['I','ii','II','IV','V'],4,2,92],
+  ['Veien til seks','III i dur drar mot vi.',['I','IV','V','vi','iii','III'],4,2,92],
+  ['Sjuere','I eller I7, V eller V7? Septimen er hintet.',['I','I7','IV','V','V7','vi'],4,1,92]]],
+ ['Levende bass',[
+  ['Gåbass','Bassen går med gjennomgangstoner. Grunntonen kommer på slag én.',['I','ii','iii','IV','V','vi'],4,1,100,{live:1}],
+  ['Ekte miks','Alt du har lært, flat miks og lengre rekker.',['I','ii','IV','iv','V','vi','bVII','I/3'],6,0,104,{live:1}]]]];
+const LV=[];
+W.forEach(([wn,ls],wi)=>ls.forEach(([n,ds,pal,len,db,tempo,o={}])=>{const p=LV[LV.length-1],m=!!o.m;LV.push({i:LV.length,w:wi,wn,n,ds,pal,len,db,tempo,m,live:!!o.live,nw:p&&p.m===m?pal.filter(c=>!p.pal.includes(c)):[]})}));
+const group=(L,s)=>L.pal.filter(c=>bassOf(c)===s);
+const padS=L=>[...new Set(L.pal.map(bassOf))].sort((a,b)=>a-b);
+
+/* lagring */
+const KEY='bunnlinja.v1';
+const fresh=()=>({v:1,lv:{},deg:{},day:{d:'',s:0},streak:0,last:'',rush:{},rl:0,rd:90,set:{pad:1,cad:1,open:0}});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)S=Object.assign(fresh(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ds=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const today=()=>ds(new Date()),yday=()=>ds(new Date(Date.now()-864e5));
+const stars=i=>(S.lv[i]&&S.lv[i].st)||0;
+const open=i=>i===0||S.set.open||stars(i-1)>=2||!!S.lv[i];
+function addTime(s){const t=today();if(S.day.d!==t)S.day={d:t,s:0};S.day.s+=s}
+function markDay(){const t=today();if(S.last!==t){S.streak=S.last===yday()?S.streak+1:1;S.last=t}}
+
+/* lyd */
+let AC,M,bus;
+function ac(){if(!AC){try{navigator.audioSession&&(navigator.audioSession.type='playback')}catch(e){}AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=4;M=AC.createGain();M.gain.value=.9;M.connect(c);c.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+const hz=m=>440*2**((m-69)/12);
+const vm=p=>55+((p-55)%12+12)%12, bm=p=>40+((p-40)%12+12)%12;
+function newBus(){if(bus){const b=bus;b.gain.setTargetAtTime(0,AC.currentTime,.03);setTimeout(()=>b.disconnect(),500)}bus=AC.createGain();bus.connect(M);return bus}
+function keyN(out,m,t,d,v){const o1=AC.createOscillator(),o2=AC.createOscillator(),g2=AC.createGain(),f=AC.createBiquadFilter(),g=AC.createGain();
+ o1.type='triangle';o2.type='sine';o1.frequency.value=hz(m);o2.frequency.value=hz(m)*2;g2.gain.value=.22;
+ f.type='lowpass';f.frequency.setValueAtTime(2800,t);f.frequency.setTargetAtTime(900,t,.4);
+ o1.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(out);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.setTargetAtTime(v*.32,t+.02,.35);g.gain.setTargetAtTime(0,t+d,.08);
+ o1.start(t);o2.start(t);o1.stop(t+d+.7);o2.stop(t+d+.7)}
+function bassN(out,m,t,d,v){const o=AC.createOscillator(),s=AC.createOscillator(),gs=AC.createGain(),f=AC.createBiquadFilter(),g=AC.createGain();
+ o.type='sawtooth';s.type='sine';o.frequency.value=hz(m);s.frequency.value=hz(m);gs.gain.value=.75;
+ f.type='lowpass';f.Q.value=2;f.frequency.setValueAtTime(1500,t);f.frequency.setTargetAtTime(430,t+.005,.12);
+ o.connect(f);f.connect(g);s.connect(gs);gs.connect(g);g.connect(out);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.setTargetAtTime(v*.6,t+.02,.25);g.gain.setTargetAtTime(0,t+Math.max(.05,d-.04),.035);
+ o.start(t);s.start(t);o.stop(t+d+.35);s.stop(t+d+.35)}
+function voice(out,c,t,d,bassOnly,live,next){
+ const[r,q,iv=0]=CH[c],k=G.key,v=.3*10**(G.L.db/20);
+ if(!bassOnly)Q[q].forEach(x=>keyN(out,vm(k+r+x),t,d*.95,.07));
+ const b=bm(k+r+iv);
+ if(live){const nb=bm(k+bassOf(next)),e=d/4,f=b+7>55?b-5:b+7,ap=nb+(Math.random()<.5?-1:1);[b,f,b+12,ap].forEach((m,j)=>bassN(out,m,t+e*j,e*.9,j?v*.72:v))}
+ else{bassN(out,b,t,d*.5,v);bassN(out,b,t+d*.5,d*.5,v*.8)}}
+let tm=[];const clr=()=>{tm.forEach(clearTimeout);tm=[]};
+function play(o={}){
+ const a=ac();clr();const out=newBus(),L=G.L;let t=a.currentTime+.06;
+ if(o.cad){(L.m?['i','iv','V','i']:['I','IV','V','I']).forEach(c=>{voice(out,c,t,.5,0,0);t+=.55});t+=.5}
+ const cd=120/L.tempo*(o.slow?1.6:1);
+ G.seq.forEach((c,i)=>{voice(out,c,t,cd,o.bass,L.live,G.seq[i+1]||G.seq[0]);tm.push(setTimeout(()=>hl(i),(t-a.currentTime)*1000));t+=cd});
+ const end=(t-a.currentTime)*1000;$('#pb').classList.add('on');
+ tm.push(setTimeout(()=>{hl(-1);$('#pb').classList.remove('on')},end+40))}
+function ping(s){const a=ac();bassN(M,bm(G.key+s),a.currentTime+.01,.45,.32)}
+function stopAll(){clr();if(AC)newBus();$('#pb').classList.remove('on')}
+
+/* oppgaver */
+function wt(p,c){if(c===p)return .5;const d=(CH[c][0]-CH[p][0]+12)%12;return 1+(d===5||d===7?1.3:0)+([2,3,9,10].includes(d)?.5:0)}
+function wpick(a,w){let r=Math.random()*w.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i]}return a[a.length-1]}
+function gen(L,prev,n){let s;for(let t=0;t<80;t++){
+ s=[Math.random()<(L.w<1?.75:.55)?L.pal[0]:L.pal[Math.floor(Math.random()*L.pal.length)]];
+ while(s.length<n){const p=s[s.length-1],o=L.pal.filter(c=>c!==p||L.pal.length<=3);s.push(wpick(o,o.map(c=>wt(p,c))))}
+ if(L.nw.length&&Math.random()<.6&&!s.some(c=>L.nw.includes(c)))continue;
+ if(prev&&s.join()===prev.join())continue;break}return s}
+
+let G=null;
+const rnd12=()=>Math.floor(Math.random()*12);
+function start(i,rush){const L=LV[i];G={L,rush:rush||0,round:0,res:[],miss:{},key:rnd12(),kl:rush?5:3,seq:null,ans:[],cur:0,choose:-1,checked:false,helps:0,cadNext:true};
+ if(rush)Object.assign(G,{score:0,combo:1,maxc:1,n:0,end:performance.now()+rush*1000+2600,over:false});
+ show('play');newRound();if(rush)requestAnimationFrame(tick)}
+function newRound(){
+ if(!G.rush&&G.round>=10)return endLevel();
+ if(--G.kl<0){G.key=rnd12();G.kl=G.rush?4:2;G.cadNext=true}
+ G.seq=gen(G.L,G.seq,G.rush?Math.min(G.L.len,4):G.L.len);
+ G.ans=G.seq.map(()=>({b:null,c:null}));G.cur=0;G.choose=-1;G.checked=false;G.t0=Date.now();
+ renderRound();const cad=G.cadNext||(!G.rush&&S.set.cad);G.cadNext=false;play({cad})}
+const full=()=>G.ans.every(a=>a.c);
+function advance(){const n=G.ans.findIndex((a,j)=>j>G.cur&&!a.c),m=G.ans.findIndex(a=>!a.c);G.cur=n>=0?n:m>=0?m:G.cur}
+function tapPad(s){if(!G||G.checked)return;if(!G.rush&&S.set.pad)ping(s);
+ const i=G.cur,g=group(G.L,s);G.ans[i]={b:s,c:g.length===1?g[0]:null};
+ if(g.length>1)G.choose=i;else{G.choose=-1;advance()}
+ renderSlots();renderCh();if(G.rush&&full())check()}
+function choose(c){const i=G.choose;if(i<0)return;G.ans[i].c=c;G.choose=-1;G.cur=i;advance();renderSlots();renderCh();if(G.rush&&full())check()}
+function check(){if(!full()||G.checked)return;G.checked=true;G.choose=-1;let pts=0;
+ G.seq.forEach((c,i)=>{const tb=bassOf(c),a=G.ans[i],okB=a.b===tb,okC=a.c===c;pts+=okB?(okC?1:.5):0;a.ok=okC?2:okB?1:0;
+  const d=S.deg[tb]||(S.deg[tb]=[0,0]);d[1]++;if(okB)d[0]++;else G.miss[tb]=(G.miss[tb]||0)+1});
+ const fr=pts/G.seq.length;markDay();
+ if(G.rush){G.score+=Math.round(pts*10*G.combo);G.n++;G.combo=fr===1?Math.min(G.combo+1,5):1;G.maxc=Math.max(G.maxc,G.combo)}
+ else{G.res.push(fr);G.round++;addTime(Math.min((Date.now()-G.t0)/1000,90))}
+ save();renderSlots();renderCh();renderTop();
+ const good=['Rett i bunn!','Spikret.','Bunnsolid.','Full pott.','Der satt den.'];
+ $('#st').textContent=fr===1?good[Math.floor(Math.random()*good.length)]:fr>=.5?'Nesten. Hør fasiten.':'Hør fasiten og kjenn etter.';
+ $('#info').textContent=`Toneart: ${NM[G.key]} ${G.L.m?'moll':'dur'} · ${G.seq.map(rn).join(' – ')}`;
+ if(fr===1){burst();try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
+ if(G.rush){setTimeout(()=>{if(G&&G.rush&&!G.over)newRound()},fr===1?600:1400)}
+ else{$('#act').textContent=G.round>=10?'Se resultat':'Neste';$('#act').disabled=false;if(fr<1)tm.push(setTimeout(()=>play({}),500))}}
+function tick(){if(!G||!G.rush||G.over)return;const left=G.end-performance.now(),bar=$('#tb i');if(bar)bar.style.width=Math.max(0,left/(G.rush*1000+2600)*100)+'%';if(left<=0)return endRush();requestAnimationFrame(tick)}
+function worst(){const e=Object.entries(G.miss).sort((a,b)=>b[1]-a[1])[0];return e?`Du bommet oftest på trinn ${DG[e[0]]}.`:'Ingen bom på bassen. Imponerende.'}
+function endLevel(){stopAll();const L=G.L,acc=G.res.reduce((a,b)=>a+b,0)/G.res.length,st=acc>=.95?3:acc>=.8?2:acc>=.6?1:0;
+ const p=S.lv[L.i]||{st:0,best:0};S.lv[L.i]={st:Math.max(p.st,st),best:Math.max(p.best,acc)};save();
+ const nx=LV[L.i+1],msg=['Ta en runde til. «Bare bass» hjelper når det står fast.','Godt på vei. 80 % åpner neste nivå.','Bestått – neste nivå er åpent.','Perfekt øre. Videre!'][st];
+ $('#endc').innerHTML=`<p class="mut">Nivå ${L.i+1} · ${L.n}</p><div class="big">${Math.round(acc*100)} %</div><div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><p>${msg}</p><p class="mut">${worst()}${G.helps?` Hjelp brukt ${G.helps} ganger.`:''}</p>
+ <div class="bts">${nx&&open(nx.i)?`<button class="btn" data-a="go" data-l="${nx.i}">Neste nivå</button>`:''}<button class="btn ${nx&&open(nx.i)?'alt':''}" data-a="go" data-l="${L.i}">Prøv igjen</button><button class="btn alt" data-a="rgo" data-l="${L.i}">Rush på dette nivået</button><button class="btn alt" data-a="home">Til start</button></div>`;
+ G=null;show('end')}
+function endRush(){G.over=true;stopAll();const L=G.L,k=`${L.i}-${G.rush}`,best=S.rush[k]||0,nb=G.score>best;if(nb)S.rush[k]=G.score;addTime(G.rush);markDay();save();
+ $('#endc').innerHTML=`<p class="mut">Rush · Nivå ${L.i+1} · ${G.rush===90?'90 sek':'3 min'}</p><div class="big">${G.score}</div><p>poeng · ${G.n} progresjoner · beste combo ×${G.maxc}</p>${nb?'<p class="nb">Ny rekord!</p>':`<p class="mut">Rekord: ${best}</p>`}<p class="mut">${worst()}</p>
+ <div class="bts"><button class="btn" data-a="rgo" data-l="${L.i}">Én gang til</button><button class="btn alt" data-a="home">Til start</button></div>`;
+ G=null;show('end')}
+
+/* tegning */
+function hl(i){document.querySelectorAll('#slots .sl').forEach((e,j)=>e.classList.toggle('on',j===i))}
+function renderTop(){
+ if(G.rush){$('#top').innerHTML=`<div class="rt"><b>${G.score}</b>${G.combo>1?`<span>×${G.combo}</span>`:''}</div>`;if(!$('#tb i'))$('#tb').innerHTML='<div class="tbar"><i></i></div>'}
+ else{$('#tb').innerHTML='';$('#top').innerHTML=`<div class="dots" aria-label="Runde ${Math.min(G.round+1,10)} av 10">${Array.from({length:10},(_,j)=>{const r=G.res[j];return`<i class="${r==null?'':r===1?'f':r>=.5?'h':'m'}"></i>`}).join('')}</div>`}}
+function renderRound(){const L=G.L;
+ $('#pt').textContent=(G.rush?'Rush · ':`Nivå ${L.i+1} · `)+L.n;
+ $('#pad').innerHTML=padS(L).map(s=>`<button class="d pk${FL.has(s)?' fl':''}" ${ts(s)} data-s="${s}" aria-label="Trinn ${DG[s]}">${DG[s]}</button>`).join('');
+ $('#info').textContent='';$('#st').textContent=G.rush?'Fort! Hvor står bassen?':'Hvor står bassen? Ett trinn per akkord.';
+ $('#act').textContent='Sjekk';$('#act').hidden=!!G.rush;$('#hb').hidden=!!G.rush;
+ renderSlots();renderCh();renderTop()}
+function renderSlots(){
+ $('#slots').innerHTML=G.ans.map((a,i)=>{const tb=bassOf(G.seq[i]);
+  if(G.checked)return`<div class="sl d${FL.has(tb)?' fl':''} ${a.ok===2?'ok':a.ok===1?'half':'bad'}" ${ts(tb)}><b>${DG[tb]}</b><small>${rn(G.seq[i])}</small>${a.ok<2?`<i>${a.ok===1?rn(a.c):DG[a.b]}</i>`:''}</div>`;
+  if(a.b==null)return`<button class="sl empty${i===G.cur?' cur':''}" data-i="${i}" aria-label="Akkord ${i+1}"></button>`;
+  return`<button class="sl d${FL.has(a.b)?' fl':''}${i===G.cur?' cur':''}" ${ts(a.b)} data-i="${i}" aria-label="Akkord ${i+1}: trinn ${DG[a.b]}"><b>${DG[a.b]}</b><small>${a.c?rn(a.c):'?'}</small></button>`}).join('');
+ if(!G.checked)$('#act').disabled=!full()}
+function renderCh(){const i=G.choose;if(i<0||G.checked){$('#ch').innerHTML='';return}
+ $('#ch').innerHTML=`<span>Hvilken akkord?</span>`+group(G.L,G.ans[i].b).map(c=>`<button class="ch" data-c="${c}">${rn(c)}</button>`).join('')}
+function burst(){const r=$('#pb').getBoundingClientRect(),nat=[0,2,4,5,7,9,11];for(let j=0;j<16;j++){const d=document.createElement('span'),a=j/16*6.283,ds=70+Math.random()*60;d.className='pt';d.style.cssText=`left:${r.left+r.width/2-5}px;top:${r.top+scrollY+r.height/2-5}px;background:${CL[nat[j%7]]};--x:${Math.cos(a)*ds}px;--y:${Math.sin(a)*ds}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),800)}}
+function chips(L){return`<div class="chips">${L.pal.map(c=>{const s=bassOf(c);return`<span class="chip d${FL.has(s)?' fl':''}" ${ts(s)}>${rn(c)}</span>`}).join('')}</div>`}
+function renderHome(){
+ const hs=[18,30,44,56,70,84,98],nat=[0,2,4,5,7,9,11];
+ $('#logo').innerHTML=nat.map((s,j)=>`<rect class="b" x="${j*100+4}" y="${110-hs[j]}" width="88" height="${hs[j]}" rx="14" fill="${CL[s]}" style="animation-delay:${j*60}ms"/>`).join('')+'<rect x="0" y="110" width="700" height="8" rx="4" fill="currentColor"/>';
+ const sec=S.day.d===today()?S.day.s:0,fr=Math.min(sec/600,1),done=fr>=1,stk=(S.last===today()||S.last===yday())?S.streak:0;
+ $('#ring').innerHTML=`<circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="11"/><circle cx="50" cy="50" r="40" fill="none" stroke="${done?'#2E9C5A':'#E4432D'}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(fr*251.3).toFixed(1)} 251.3" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor">${Math.floor(sec/60)}</text>`;
+ $('#dayt').innerHTML=`<b>${done?'Dagens økt er i boks':'av 10 minutter i dag'}</b><span class="mut">${stk?`${stk} ${stk===1?'dag':'dager'} på rad`:'Start en rekke i dag'}</span>`;
+ let nx=LV.find(L=>open(L.i)&&stars(L.i)<2);if(!nx)nx=LV[LV.length-1];
+ $('#cont').innerHTML=`<div class="k">${S.lv[nx.i]?'Fortsett':'Neste opp'} · Nivå ${nx.i+1}</div><h3>${nx.n}</h3><p class="mut">${nx.ds}</p>${chips(nx)}<button class="btn" data-a="go" data-l="${nx.i}">Spill</button>`;
+ const ul=LV.filter(L=>open(L.i));if(!open(S.rl))S.rl=ul[ul.length-1].i;const rl=LV[S.rl],best=S.rush[`${rl.i}-${S.rd}`];
+ $('#rush').innerHTML=`<div><h3>Rush</h3><p class="mut">Så mange progresjoner du rekker. Alt riktig gir combo, opp til ×5.</p><div class="ctl"><div class="step"><button data-a="rl" data-d="-1" aria-label="Forrige nivå">‹</button><span>Nivå ${rl.i+1} · ${rl.n}</span><button data-a="rl" data-d="1" aria-label="Neste nivå">›</button></div><div class="seg"><button data-a="rd" data-d="90" aria-pressed="${S.rd===90}">90 sek</button><button data-a="rd" data-d="180" aria-pressed="${S.rd===180}">3 min</button></div></div></div><div><button class="btn" data-a="rgo" data-l="${rl.i}">Start rush</button><p class="mut" style="margin:6px 0 0;font-size:14px;text-align:center">${best?`Rekord: ${best}`:'Ingen rekord ennå'}</p></div>`;
+ $('#hm').innerHTML=DG.map((g,s)=>{const d=S.deg[s];return d&&d[1]?`<div class="d${FL.has(s)?' fl':''}" ${ts(s)}>${g}<small>${Math.round(d[0]/d[1]*100)} %</small></div>`:`<div class="no">${g}<small>–</small></div>`}).join('');
+ $('#map').innerHTML=W.map(([wn],wi)=>`<div class="wl"><h3>${wn}</h3></div><div class="lvls">${LV.filter(L=>L.w===wi).map(L=>{const o=open(L.i),st=stars(L.i);return`<button class="lvl" data-a="go" data-l="${L.i}" ${o?'':'disabled'}><div class="tp"><span>Nivå ${L.i+1}</span>${o?`<span class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></span>`:'<span>Låst</span>'}</div><h4>${L.n}</h4><p>${L.ds}</p>${chips(L)}</button>`}).join('')}</div>`).join('')}
+function renderSet(){const T=[['pad','Spill tonen når du trykker et trinn (øving)'],['cad','Kadens før hver runde'],['open','Alle nivåer åpne']];
+ $('#tgs').innerHTML=T.map(([k,l])=>`<button class="tg" data-t="${k}" aria-pressed="${!!S.set[k]}"><span>${l}</span><i></i></button>`).join('');$('#rst').textContent='Nullstill all fremgang';$('#rst').dataset.c=''}
+function show(id){['home','play','end'].forEach(s=>$('#'+s).hidden=s!==id);scrollTo(0,0);if(id==='home')renderHome()}
+
+/* hendelser */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;
+ if(t.dataset.s!=null)return tapPad(+t.dataset.s);
+ if(t.dataset.c)return choose(t.dataset.c);
+ if(t.dataset.i!=null&&G&&!G.checked){const i=+t.dataset.i;G.cur=i;G.choose=G.ans[i].b!=null&&group(G.L,G.ans[i].b).length>1?i:-1;renderSlots();renderCh();return}
+ if(t.dataset.h&&G&&!G.rush){G.helps++;const h=t.dataset.h;return play(h==='cad'?{cad:1}:h==='bass'?{bass:1}:{slow:1})}
+ if(t.dataset.t){S.set[t.dataset.t]=S.set[t.dataset.t]?0:1;save();renderSet();return}
+ if(t.id==='pb'&&G)return play({});
+ if(t.id==='act'&&G)return G.checked?newRound():check();
+ if(t.id==='back'){if(G&&G.rush)G.over=true;stopAll();G=null;return show('home')}
+ if(t.id==='rst'){if(t.dataset.c){S=fresh();save();renderSet();renderHome()}else{t.dataset.c='1';t.textContent='Trykk igjen for å slette alt'}return}
+ if(a==='go')return start(+t.dataset.l,0);
+ if(a==='rgo')return start(+t.dataset.l,S.rd);
+ if(a==='home')return show('home');
+ if(a==='rl'){const ul=LV.filter(L=>open(L.i)).map(L=>L.i),p=ul.indexOf(S.rl);S.rl=ul[Math.max(0,Math.min(ul.length-1,p+ +t.dataset.d))];save();return renderHome()}
+ if(a==='rd'){S.rd=+t.dataset.d;save();return renderHome()}
+ if(a==='set'){renderSet();$('#sheet').hidden=false;return}
+ if(a==='close'){$('#sheet').hidden=true;renderHome()}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){$('#sheet').hidden=true;renderHome()}});
+document.addEventListener('keydown',e=>{if(!G||$('#play').hidden||e.metaKey||e.ctrlKey)return;const nat={1:0,2:2,3:4,4:5,5:7,6:9,7:11};
+ if(nat[e.key]!=null&&padS(G.L).includes(nat[e.key])){e.preventDefault();tapPad(nat[e.key])}
+ else if(e.key===' '){e.preventDefault();play({})}
+ else if(e.key==='Enter'&&!G.rush){e.preventDefault();G.checked?newRound():check()}
+ else if(e.key==='Backspace'&&!G.checked){const i=G.ans.map(a=>!!a.b||a.b===0).lastIndexOf(true);if(i>=0){G.ans[i]={b:null,c:null};G.cur=i;G.choose=-1;renderSlots();renderCh()}}});
+renderHome();
+}
+</script>
+</body>
+</html>

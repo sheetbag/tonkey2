@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form &amp; Farge</title>
+<meta name="claude:search" content="Form & Farge er tre gitarspill i ett: bygg akkordgrepet du hører tone for tone på et gripebrett, finn noter fra bokstav eller notesystem på halsen, og finn en tone du hører på gehør. Nivåer fra én streng til hele halsen, tidtaking, stjerner, tidsprøve og mulighet for å svare med gitaren via mikrofon. Nordisk, leken stil med fargede prikker for grunntone, ters, kvint og septim.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig verksted med glimt i øyet – en gitarists øvingsbok
+   IDEA: akkorddiagrammet fra en sangbok, gjort til et spillbrett; prikkene får farge etter funksjon
+   PICTURE: selve gripebrettet, stort og loddrett, med prikker du setter selv
+   COLOUR and TYPE: varm off-white og blekk; funksjonsfarger som i Bunnlinja (grunntone rød, ters gul, kvint blå, septim rosa); Schibsted Grotesk
+   LAYOUT: mobil først; avspilling øverst, brettet i midten, handling i tommelsonen */
+:root{color-scheme:light dark;--bg:light-dark(#F4F0E7,#141317);--ink:light-dark(#17161A,#F2EEE6);--mut:light-dark(#6E695F,#A39E95);--card:light-dark(#EAE4D7,#211F25);--line:light-dark(#D6CDBC,#3A3640);--wood:light-dark(#E6DCC8,#26232A);--fw:light-dark(#B9AD97,#55505C);--str:light-dark(#5B564E,#BDB6AA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:780px;margin:0 auto;padding:20px 18px 48px}
+h1,h2,h3,h4{margin:0;line-height:1.05;text-wrap:balance}
+.mut{color:var(--mut)}[hidden]{display:none!important}
+.btn{min-height:52px;padding:0 22px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.pill{min-height:44px;padding:0 15px;border-radius:999px;background:var(--card);font-size:15px;font-weight:600}
+.ico{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.stars{color:#E9B514;letter-spacing:2px}.stars span{color:var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="home" class="wrap">
+<style>
+.hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hd h1{font-size:clamp(44px,11vw,68px);font-weight:800;letter-spacing:-.03em}
+.lede{margin:8px 0 0;max-width:38ch;font-size:17px}
+.logo{width:100%;height:auto;display:block;margin:20px 0 22px}
+.logo .p{transform-box:fill-box;transform-origin:center;animation:pp .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pp{from{transform:scale(0)}}
+.card{background:var(--card);border-radius:22px;padding:18px}
+.cont .k{font-size:14px;font-weight:600;color:var(--mut)}.cont h3{font-size:28px;margin:4px 0 6px}.cont p{margin:0 0 14px}
+.sum{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 0;font-size:15px}.sum b{font-size:22px;display:block}
+.wl{margin:28px 0 10px}.wl h3{font-size:22px}.wl p{margin:4px 0 0;font-size:15px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.lvl{text-align:left;background:var(--card);border-radius:18px;padding:14px;display:grid;gap:4px;align-content:start}
+.lvl:disabled{opacity:.45;cursor:default}
+.lvl .tp{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);font-weight:600}
+.lvl h4{font-size:19px}.lvl p{margin:0;font-size:14px;color:var(--mut);line-height:1.35}
+.tag{justify-self:start;margin-top:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--bg)}
+.foot{margin-top:28px;font-size:14px}
+.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding:2px}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);font-weight:700;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cont .bts2{display:flex;gap:8px;flex-wrap:wrap}
+.lvl .tm{font-size:13px;font-weight:600;color:var(--mut)}
+</style>
+<div class="hd">
+  <div><h1>Form &amp; Farge</h1><p class="lede">Tre spill på gripebrettet: bygg akkorden du hører, finn noten du ser, og finn tonen du hører.</p></div>
+  <button class="ico" data-a="set" aria-label="Innstillinger"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+</div>
+<svg class="logo" id="logo" viewBox="0 0 700 170" aria-hidden="true"></svg>
+<div class="tabs" id="tabs"></div>
+<div class="card cont" id="cont"></div>
+<div id="map"></div>
+<p class="foot mut">Lyden er en syntetisk klimpret streng – best i hodetelefoner. Hører du ingenting på iPhone, sjekk lydløs-bryteren.</p>
+</section>
+
+<section id="play" class="wrap" hidden>
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.bar h2{font-size:17px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.f{background:#2E9C5A}.dots i.h{background:#E9B514}.dots i.m{background:#E4432D}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:14px 0 12px}
+#pb{width:84px;height:84px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;position:relative}
+#pb.on::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid var(--ink);animation:ring 1s ease-out infinite}
+@keyframes ring{from{opacity:.7;transform:scale(.92)}to{opacity:0;transform:scale(1.25)}}
+#st{font-size:19px;font-weight:600;margin:0 0 8px;line-height:1.25}
+.helps{display:flex;gap:8px;flex-wrap:wrap}
+.gt{background:var(--ink);color:var(--bg)}
+.lpn{max-width:380px;margin:0 auto 10px;background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px;box-shadow:inset 0 0 0 3px #2E9C5A}
+.lpn b{display:block;font-size:20px;line-height:1.2}.lpn span{font-size:15px}
+.lpb{display:flex;gap:8px;flex-wrap:wrap}.lpb .pill{background:var(--bg)}
+.board{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s}
+.board.drag{box-shadow:0 0 0 3px var(--ink)}.board.drag .fc{cursor:grabbing}
+.fc.cs,.oc.cs{background:color-mix(in srgb,#2E9C5A 16%,transparent)}
+.pos{display:flex;align-items:center;justify-content:space-between;max-width:380px;margin:0 auto 6px}
+.pos span{font-weight:600;font-size:15px}
+.pos button{width:48px;height:44px;border-radius:12px;background:var(--card);font-size:22px;font-weight:800}
+.pos button:disabled{opacity:.3}
+.board{display:grid;grid-template-columns:30px repeat(6,minmax(0,1fr));max-width:380px;margin:0 auto;background:var(--wood);border-radius:16px;padding:0 6px 6px 0}
+.oc{height:46px;display:grid;place-items:center;font-weight:800;font-size:20px;color:var(--mut)}
+.oc .o{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--ink);display:grid;place-items:center;font-size:12px;color:var(--ink)}
+.fn{display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--mut)}.fn.in{color:var(--ink);font-weight:800}
+.fc{height:clamp(52px,14vw,60px);position:relative;display:grid;place-items:center;border-bottom:3px solid var(--fw)}
+.fc::before{content:"";position:absolute;left:50%;top:0;bottom:-3px;width:var(--w);margin-left:calc(var(--w) / -2);background:var(--str)}
+.fc.nut{border-top:8px solid var(--ink)}.fc.r0{border-top:3px solid var(--fw)}
+.dot{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:800;position:relative;z-index:1;animation:pop .2s}
+.dot.lock{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink);font-size:11px}
+.dot.g,.o.g{box-shadow:0 0 0 4px #2E9C5A}.dot.y,.o.y{box-shadow:0 0 0 4px #E9B514}.dot.x{opacity:.35}.o.x{opacity:.35}
+.dot.fn2,.o.fn2{background:var(--c);color:var(--t);box-shadow:none}
+@keyframes pop{from{transform:scale(.4)}}
+.grip{text-align:center;margin:10px 0 0;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:.06em}
+#fb{text-align:center;min-height:1.5em;margin:8px 0 0;font-weight:600}
+.acts{display:flex;gap:10px;max-width:380px;margin:12px auto 0}.acts #act{flex:1}
+#act:disabled{opacity:.28;cursor:default}
+.seg{display:flex;justify-content:center;gap:6px;margin:12px 0 0}
+.seg button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:600;font-size:15px;background:var(--card)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#name{text-align:center;font-size:30px;font-weight:800;margin:10px 0 0}
+.leg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 0;font-size:13px;font-weight:700}
+.leg span{padding:2px 8px;border-radius:7px;background:var(--c);color:var(--t)}
+</style>
+<div class="bar">
+  <button class="ico" id="back" aria-label="Tilbake"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h2 id="pt"></h2><div id="dots" class="dots"></div>
+</div>
+<div class="top">
+  <button id="pb" aria-label="Spill akkorden"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+  <div><p id="st"></p><div class="helps"><button class="pill" data-h="arp">Brutt</button><button class="pill" data-h="mine">Mitt grep</button><button class="pill" data-h="clear">Tøm</button><button class="pill gt" data-h="mic">Svar med gitar</button></div></div>
+</div>
+<div class="lpn" id="lpn" hidden><div><b id="lpt"></b><span id="lph" class="mut"></span></div>
+<div class="lpb" id="lpb"><button class="pill" data-m="back">Tilbake</button><button class="pill" data-m="mute">Demp strengen</button><button class="pill" data-m="stop">Avbryt</button></div>
+<div class="lpb" id="lpx" hidden><button class="pill" data-m="close">Lukk</button></div></div>
+<div class="pos"><button data-p="-1" aria-label="Lenger ned mot sadelen">‹</button><span id="posl"></span><button data-p="1" aria-label="Lenger opp på halsen">›</button></div>
+<div class="board" id="board"></div>
+<p class="grip" id="grip"></p><p class="mut" style="text-align:center;font-size:13px;margin:2px 0 0">Hold inne på brettet og dra for å flytte langs halsen.</p>
+<div id="rv" hidden><div class="seg"><button data-v="t" aria-pressed="true">Fasit</button><button data-v="u" aria-pressed="false">Mitt grep</button></div><p id="name"></p><div class="leg" id="leg"></div></div>
+<p id="fb"></p>
+<div class="acts"><button class="btn alt" id="give">Vis fasit</button><button class="btn" id="act">Sjekk</button></div>
+</section>
+
+<section id="ng" class="wrap" hidden>
+<style>
+.ngp{min-height:150px;display:grid;place-items:center;text-align:center;gap:6px;margin:8px 0 4px}
+.ngp .big{font-size:clamp(76px,22vw,110px);font-weight:800;line-height:.95;letter-spacing:-.03em}
+.ngp p{margin:0;font-weight:600}
+.ngp>svg{width:min(100%,320px);height:auto;color:var(--ink)}
+.ngp .row{display:flex;gap:10px;align-items:center;justify-content:center}
+#ngplay{width:84px;height:84px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.ngr{display:flex;justify-content:space-between;align-items:baseline;max-width:380px;margin:4px auto 8px;font-weight:700}
+.clk{font-size:22px;font-variant-numeric:tabular-nums}.clk.rush{color:#E4432D}
+#ngfb{color:var(--mut)}
+.nb{display:grid;grid-template-columns:30px repeat(6,minmax(0,1fr));max-width:380px;margin:0 auto;background:var(--wood);border-radius:16px;padding:0 6px 6px 0;-webkit-user-select:none;user-select:none}
+.nb .sn{text-align:center;font-size:13px;font-weight:700;color:var(--mut);padding:6px 0 2px}
+.nc{height:var(--h);position:relative;display:grid;place-items:center;border-bottom:3px solid var(--fw)}
+.nc::before{content:"";position:absolute;left:50%;top:0;bottom:-3px;width:var(--w);margin-left:calc(var(--w) / -2);background:var(--str)}
+.nc.op{border-bottom:7px solid var(--ink)}.nc.op::before{opacity:.35}.nc.top{border-top:3px solid var(--fw)}
+.nc.off{opacity:.28;cursor:default}
+.nc .dot{width:min(36px,calc(var(--h) - 8px));height:min(36px,calc(var(--h) - 8px));font-size:12px;animation:none}
+.dot.ok{background:#2E9C5A;color:#fff}.dot.no{background:#E4432D;color:#fff}
+.dot.gh{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2.5px #2E9C5A}
+.dot.ref{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink);font-size:11px}
+.nga{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px auto 0;max-width:380px}
+#ngmic[aria-pressed=true]{background:#2E9C5A;color:#fff}
+</style>
+<div class="bar">
+  <button class="ico" id="nback" aria-label="Tilbake"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h2 id="ngt"></h2><div id="ngd" class="dots"></div>
+</div>
+<div class="ngp" id="ngp"></div>
+<div class="ngr"><span class="clk" id="ngclk">0,0 s</span><span id="ngfb"></span></div>
+<div class="nb" id="nb"></div>
+<div class="nga"><button class="pill" id="ngmic" aria-pressed="false">Svar med gitar</button><span id="nghr" class="mut"></span></div>
+</section>
+
+<section id="end" class="wrap" hidden>
+<style>
+#endc{text-align:center;padding-top:6vh;display:grid;justify-items:center;gap:10px}
+#endc .big{font-size:clamp(72px,20vw,120px);font-weight:800;letter-spacing:-.04em}
+#endc .stars{font-size:44px}#endc p{margin:0;max-width:34ch}
+.bts{display:grid;gap:10px;width:min(100%,360px);margin-top:18px}
+</style>
+<div id="endc"></div>
+</section>
+
+<div id="sheet" hidden>
+<style>
+#sheet{position:fixed;inset:0;background:rgba(10,10,12,.45);display:grid;align-items:end;justify-items:center;z-index:20}
+.shin{background:var(--bg);width:min(100%,560px);border-radius:24px 24px 0 0;padding:22px 18px 28px;display:grid;gap:8px}
+.shin h3{font-size:24px;margin-bottom:6px}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;min-height:52px;padding:6px 0;border-bottom:1.5px solid var(--line)}
+.tg i{width:48px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.tg i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg[aria-pressed=true] i{background:#2E9C5A}.tg[aria-pressed=true] i::after{transform:translateX(20px)}
+#rst{color:#E4432D;font-weight:600;text-align:left;min-height:48px}
+</style>
+<div class="shin" role="dialog" aria-label="Innstillinger"><h3>Innstillinger</h3><div id="tgs"></div><button id="rst">Nullstill all fremgang</button><button class="btn" data-a="close">Ferdig</button></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const TU=[40,45,50,55,59,64],SN=['E','A','D','G','B','e'];
+const NM=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const CL=['#E4432D','#EE8B2A','#EE8B2A','#F1BF1C','#F1BF1C','#2E9C5A','#2E9C5A','#2D5AD6','#7A4FCF','#7A4FCF','#DB5A9C','#DB5A9C'];
+const DK=new Set([1,2,3,4]);
+const LB=['R','♭9','9','♭3','3','4','♭5','5','♯5','6','♭7','7'];
+const OV={'sus2':{2:'2'},'13':{9:'13'},'7♯9':{3:'♯9'}};
+const tsty=s=>`--c:${CL[s]};--t:${DK.has(s)?'#17161A':'#fff'}`;
+/* grep: [suffiks, bånd lav E→høy e (-1 = dempet), grunntone, flyttbar] */
+const W=[
+ ['Grunnformer','Bassen står ferdig plassert. Finn resten ved å lytte og prøve.',[
+  ['Kvinter','Grunntone og kvint – kraftakkordens skjelett.',1,[['5',[3,5,-1,-1,-1,-1],7,1],['5',[-1,3,5,-1,-1,-1],0,1],['5',[3,5,5,-1,-1,-1],7,1],['5',[-1,3,5,5,-1,-1],0,1]]],
+  ['Ters eller kvint','To toner: stor ters, liten ters eller kvint.',1,[[' + 3',[-1,-1,5,4,-1,-1],7,1],[' + ♭3',[-1,-1,5,3,-1,-1],7,1],['5',[-1,-1,5,7,-1,-1],7,1],[' + 3',[-1,-1,-1,2,2,-1],9,1],[' + ♭3',[-1,-1,-1,2,1,-1],9,1]]],
+  ['Treklanger','Dur og moll på tre strenger, grunntonen nederst.',1,[['',[-1,-1,-1,5,5,3],0,1],['m',[-1,-1,-1,5,4,3],0,1],['',[-1,-1,5,4,3,-1],7,1],['m',[-1,-1,5,3,3,-1],7,1]]],
+  ['Åpne akkorder','De første grepene du lærte – nå fra lyden.',1,[['',[-1,3,2,0,1,0],0,0],['',[-1,0,2,2,2,0],9,0],['',[3,2,0,0,0,3],7,0],['',[0,2,2,1,0,0],4,0],['',[-1,-1,0,2,3,2],2,0],['m',[-1,0,2,2,1,0],9,0],['m',[0,2,2,0,0,0],4,0],['m',[-1,-1,0,2,3,1],2,0]]]]],
+ ['Rundt på halsen','Nå finner du bassen selv.',[
+  ['Barré','E- og A-formen i dur, moll og 7.',0,[['',[1,3,3,2,1,1],5,1],['m',[1,3,3,1,1,1],5,1],['7',[1,3,1,2,1,1],5,1],['',[-1,1,3,3,3,1],10,1],['m',[-1,1,3,3,2,1],10,1],['7',[-1,1,3,1,3,1],10,1]]],
+  ['Omvendinger','Tersen eller kvinten i bassen.',0,[['/',[-1,-1,-1,9,8,8],0,1],['/',[-1,-1,-1,5,6,5],5,1],['m/',[-1,-1,-1,5,5,5],9,1],['m/',[-1,-1,-1,2,3,1],2,1],['/',[-1,2,0,0,0,3],7,0],['/',[3,3,2,0,1,0],0,0]]],
+  ['Sus og add9','Gitarens favorittfarger.',0,[['sus2',[-1,-1,0,2,3,0],2,0],['sus4',[-1,-1,0,2,3,3],2,0],['sus2',[-1,0,2,2,0,0],9,0],['sus4',[-1,0,2,2,3,0],9,0],['add9',[-1,3,2,0,3,0],0,0],['sus4',[0,2,2,2,0,0],4,0],['sus4',[-1,1,3,3,4,1],10,1],['sus4',[1,3,3,3,1,1],5,1]]],
+  ['Åpne sjuere','7, m7 og maj7 med løse strenger.',0,[['7',[0,2,0,1,0,0],4,0],['7',[-1,0,2,0,2,0],9,0],['7',[-1,-1,0,2,1,2],2,0],['7',[3,2,0,0,0,1],7,0],['7',[-1,3,2,3,1,0],0,0],['7',[-1,2,1,2,0,2],11,0],['m7',[-1,0,2,0,1,0],9,0],['m7',[0,2,0,0,0,0],4,0],['maj7',[-1,3,2,0,0,0],0,0],['maj7',[-1,-1,3,2,1,0],5,0],['maj7',[-1,-1,0,2,2,2],2,0]]]]],
+ ['Jazzfarger','Tette grep, få toner, mye farge.',[
+  ['Skallgrep','Grunntone, ters og septim – ingen kvint.',0,[['maj7',[3,-1,4,4,-1,-1],7,1],['7',[3,-1,3,4,-1,-1],7,1],['m7',[3,-1,3,3,-1,-1],7,1],['maj7',[-1,3,2,4,-1,-1],0,1],['7',[-1,3,2,3,-1,-1],0,1],['m7',[-1,3,1,3,-1,-1],0,1]]],
+  ['Drop 2 og drop 3','Fire toner, spredt over halsen.',0,[['maj7',[-1,-1,3,5,5,5],5,1],['7',[-1,-1,3,5,4,5],5,1],['m7',[-1,-1,3,5,4,4],5,1],['m7♭5',[-1,-1,3,4,4,4],5,1],['maj7',[3,-1,4,4,3,-1],7,1],['7',[3,-1,3,4,3,-1],7,1],['m7',[3,-1,3,3,3,-1],7,1],['m7♭5',[3,-1,3,3,2,-1],7,1]]],
+  ['Utvidelser','9, 13, ♭9 og ♯9 – fargene over septimen.',0,[['9',[-1,3,2,3,3,3],0,1],['13',[3,-1,3,4,5,-1],7,1],['7♯9',[-1,7,6,7,8,-1],4,1],['7♭9',[-1,3,2,3,2,-1],0,1],['maj9',[-1,3,2,4,3,-1],0,1],['m9',[-1,3,1,3,3,-1],0,1],['6/9',[-1,3,2,2,3,3],0,1]]],
+  ['Fri hals','Alt du har lært, hvor som helst på halsen.',0,'mix']]]];
+const LV=[];W.forEach(([wn,wd,ls],wi)=>ls.forEach(([n,ds,a,sh])=>LV.push({i:LV.length,w:wi,n,ds,a,sh})));
+const ALL=LV.filter(L=>L.sh!=='mix').flatMap(L=>L.sh.map(s=>s));
+LV.forEach(L=>{if(L.sh==='mix')L.sh=ALL});
+
+/* lagring */
+const KEY='formogfarge.v1';
+const fresh=()=>({v:1,lv:{},solved:0,nl:{},tl:{},nr:{},tab:'ff',set:{tap:1,open:0,h:0}});
+let S=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)S=Object.assign(fresh(),s);S.set=Object.assign(fresh().set,S.set)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const stars=i=>(S.lv[i]&&S.lv[i].st)||0;
+const open=i=>i===0||S.set.open||stars(i-1)>=2||!!S.lv[i];
+
+/* lyd: Karplus-Strong */
+let AC,M,bus;const cache={};
+function ac(){if(!AC){try{navigator.audioSession&&(navigator.audioSession.type='playback')}catch(e){}AC=new(window.AudioContext||window.webkitAudioContext)();const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=5200;const c=AC.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=3;M=AC.createGain();M.gain.value=.8;M.connect(f);f.connect(c);c.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+const hz=m=>440*2**((m-69)/12);
+function ks(m){if(cache[m])return cache[m];const sr=AC.sampleRate,f=hz(m),N=Math.max(2,Math.floor(sr/f-.5)),len=Math.floor(sr*3.2),b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);
+ let p=0;for(let i=0;i<N;i++){p=p*.45+(Math.random()*2-1)*.55;d[i]=p}
+ const rho=m<52?.9965:m<60?.998:.9988;for(let i=N;i<len;i++)d[i]=rho*.5*(d[i-N]+(i-N-1>=0?d[i-N-1]:0));
+ return cache[m]={b,r:f*(N+.5)/sr}}
+function newBus(){if(bus){const o=bus;o.gain.setTargetAtTime(0,AC.currentTime,.03);setTimeout(()=>o.disconnect(),500)}bus=AC.createGain();bus.connect(M);return bus}
+function pluck(out,m,t,v){const k=ks(m),s=AC.createBufferSource(),g=AC.createGain();s.buffer=k.b;s.playbackRate.value=k.r;g.gain.value=v;s.connect(g);g.connect(out);s.start(t)}
+let tm=[];const clr=()=>{tm.forEach(clearTimeout);tm=[]};
+function strum(ms,arp,keep){const a=ac();clr();const out=keep?M:newBus();let t=a.currentTime+.04;const gap=arp?.34:.017;
+ ms.forEach((m,j)=>pluck(out,m,t+j*gap,.55*(1-.04*j)));playEnd=t+ms.length*gap+1.6;const dur=(ms.length*gap+1.2)*1000;$('#pb').classList.add('on');tm.push(setTimeout(()=>$('#pb').classList.remove('on'),dur))}
+function tapNote(m){if(!S.set.tap||(G&&G.mic))return;const a=ac();pluck(M,m,a.currentTime+.01,.5)}
+
+/* oppgaver */
+const midis=fr=>fr.map((f,s)=>f>=0?TU[s]+f:null).filter(x=>x!=null);
+function make(L,prev){let r;for(let t=0;t<40;t++){const[suf,fr,root,mov]=L.sh[Math.floor(Math.random()*L.sh.length)];let k=0;
+ if(mov){const fs=fr.filter(f=>f>=0),lo=1-Math.min(...fs),hi=12-Math.max(...fs),ks=[];for(let x=lo;x<=hi;x++)ks.push(x);k=ks[Math.floor(Math.random()*ks.length)]}
+ const f=fr.map(v=>v>=0?v+k:-1),rt=(root+k+120)%12;r={suf,f,rt,ms:midis(f)};if(!prev||prev.f.join()!==f.join())break}return r}
+function chordName(t){const lo=t.ms[0]%12;if(t.suf==='/'||t.suf==='m/')return`${NM[t.rt]}${t.suf.replace('/','')}/${NM[lo]}`;return NM[t.rt]+t.suf}
+const lab=(t,m)=>{const s=((m-t.rt)%12+12)%12;return(OV[t.suf]&&OV[t.suf][s])||LB[s]};
+
+let G=null;
+function start(i){const L=LV[i];G={L,round:0,res:[],helps:0,s:1};show('play');next()}
+function next(){micOff();if(G.round>=10)return endLevel();const t=make(G.L,G.t);G.t=t;G.u=[-1,-1,-1,-1,-1,-1];G.mk=[];G.lock=-1;G.checks=0;G.done=false;G.view='t';
+ if(G.L.a){const s=t.f.findIndex(f=>f>=0);G.lock=s;G.u[s]=t.f[s];if(t.f[s]>0)G.s=Math.max(1,Math.min(12,t.f[s]-1))}
+ $('#pt').textContent=`Nivå ${G.L.i+1} · ${G.L.n}`;$('#rv').hidden=true;$('#fb').textContent='';
+ $('#st').textContent=G.L.a?'Bassen står der. Finn resten.':'Bygg grepet du hører.';
+ $('#give').hidden=false;render();strum(t.ms)}
+function userMs(){return midis(G.u)}
+function check(){micOff();const tg=[...G.t.ms],um=G.u.map((f,s)=>f>=0?TU[s]+f:null);G.checks++;G.mk=[];let gr=0,ye=0,no=0;
+ const pool=[...tg],pcs=new Set(tg.map(m=>m%12));
+ um.forEach((m,s)=>{if(m==null)return;const j=pool.indexOf(m);if(j>=0){pool.splice(j,1);G.mk[s]='g';gr++}else if(pcs.has(m%12)){G.mk[s]='y';ye++}else{G.mk[s]='x';no++}});
+ const n=um.filter(m=>m!=null).length,ok=gr===tg.length&&n===tg.length;
+ if(ok)return finish(true);
+ const miss=tg.length-gr,parts=[];if(gr)parts.push(`${gr} riktig${gr>1?'e':''}`);if(ye)parts.push(`${ye} feil oktav`);if(no)parts.push(`${no} feil tone${no>1?'r':''}`);if(miss&&n<tg.length)parts.push(`mangler ${tg.length-n}`);if(n>tg.length)parts.push(`${n-tg.length} for mange`);
+ $('#fb').textContent=parts.join(' · ');
+ if(G.checks>=3)return finish(false);render()}
+function finish(ok){micOff();G.done=true;const pts=ok?4-G.checks:0;G.res.push(pts);G.round++;if(ok)S.solved++;save();
+ const same=ok&&G.u.join()===G.t.f.join();
+ $('#st').textContent=ok?(G.checks===1?(same?'Rett grep, rett lyd.':'Samme lyd, annet grep. Godkjent!'):'Der satt den.'):'Her er fasiten.';
+ if(ok&&!same&&G.checks>1)$('#st').textContent='Samme lyd, annet grep. Godkjent!';
+ $('#fb').textContent=ok?`${['','Første','Andre','Tredje'][G.checks]} forsøk · ${pts} poeng`:'Ingen poeng denne gangen.';
+ $('#name').textContent=chordName(G.t);
+ const ls=[...new Set(G.t.ms.map(m=>((m-G.t.rt)%12+12)%12))].sort((a,b)=>a-b);
+ $('#leg').innerHTML=ls.map(s=>`<span style="${tsty(s)}">${lab(G.t,G.t.rt+s+48)}</span>`).join('');
+ $('#rv').hidden=false;$('#give').hidden=true;G.view='t';fit(G.t.f);render();
+ if(ok){burst();try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
+ setTimeout(()=>{if(G&&G.done)strum(G.t.ms,true)},350)}
+function fit(f){const fs=f.filter(x=>x>0);if(!fs.length){G.s=1;return}const lo=Math.min(...fs),hi=Math.max(...fs);G.s=Math.max(1,Math.min(lo,12));if(hi>G.s+4)G.s=hi-4}
+function endLevel(){clr();micOff(true);const L=G.L,tot=G.res.reduce((a,b)=>a+b,0),acc=tot/30,st=acc>=.9?3:acc>=.7?2:acc>=.45?1:0;
+ const p=S.lv[L.i]||{st:0,best:0};S.lv[L.i]={st:Math.max(p.st,st),best:Math.max(p.best,tot)};save();
+ const nx=LV[L.i+1],no=open(nx?nx.i:0)&&nx,solved=G.res.filter(x=>x>0).length;
+ const msg=['Tungt nivå. Prøv «Brutt» og sammenlign med «Mitt grep».','Godt på vei. 70 % åpner neste nivå.','Bestått – neste nivå er åpent.','Gehør og gripebrett i full harmoni.'][st];
+ $('#endc').innerHTML=`<p class="mut">Nivå ${L.i+1} · ${L.n}</p><div class="big">${tot}<span style="font-size:.35em" class="mut"> / 30</span></div><div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><p>${msg}</p><p class="mut">${solved} av 10 akkorder løst.${G.helps?` «Brutt» brukt ${G.helps} ganger.`:''}</p>
+ <div class="bts">${no?`<button class="btn" data-a="go" data-l="${nx.i}">Neste nivå</button>`:''}<button class="btn ${no?'alt':''}" data-a="go" data-l="${L.i}">Prøv igjen</button><button class="btn alt" data-a="home">Til start</button></div>`;
+ G=null;show('end')}
+
+/* gripebrett: bygges én gang, oppdateres på stedet (så et langt trykk ikke mister fingeren) */
+const WD=[3.4,3,2.6,2.2,1.6,1.2];
+function board(F,showT){const bd=$('#board'),s=G.s,cur=G.mic?G.mic.s:-1;
+ if(!bd.children.length){let h='<div></div>';for(let st=0;st<6;st++)h+=`<button class="oc" data-st="${st}" data-fr="0" aria-label="${SN[st]}-streng løs eller dempet"></button>`;
+  for(let r=0;r<5;r++){h+='<div class="fn"></div>';for(let st=0;st<6;st++)h+=`<button class="fc" style="--w:${WD[st]}px" data-st="${st}" data-r="${r}"></button>`}bd.innerHTML=h}
+ bd.querySelectorAll('.oc').forEach(b=>{const st=+b.dataset.st,f=F[st];let c='';
+  if(f===0){const cls=showT?'o fn2':`o ${G.mk[st]||''}`,sty=showT?` style="${tsty(((TU[st]-G.t.rt)%12+12)%12)}"`:'';c=`<span class="${cls}"${sty}>${showT?lab(G.t,TU[st]):st===G.lock?'B':''}</span>`}
+  else if(f<0)c='×';b.innerHTML=c;b.classList.toggle('cs',st===cur)});
+ bd.querySelectorAll('.fn').forEach((d,r)=>{const fr=s+r;d.textContent=fr;d.className='fn'+([3,5,7,9,12,15].includes(fr)?' in':'')});
+ bd.querySelectorAll('.fc').forEach(b=>{const st=+b.dataset.st,r=+b.dataset.r,fr=s+r,f=F[st];let c='';
+  if(f===fr){if(showT){const sm=((TU[st]+fr-G.t.rt)%12+12)%12;c=`<span class="dot fn2" style="${tsty(sm)}">${lab(G.t,TU[st]+fr)}</span>`}
+   else if(st===G.lock)c='<span class="dot lock">bass</span>';else c=`<span class="dot ${G.mk[st]||''}"></span>`}
+  b.dataset.fr=fr;b.className=`fc${r===0?(s===1?' nut':' r0'):''}${st===cur?' cs':''}`;b.setAttribute('aria-label',`${SN[st]}-streng, bånd ${fr}`);if(b.innerHTML!==c)b.innerHTML=c})}
+
+/* langt trykk + dra = flytt langs halsen */
+let lp=null,sup=false;const BD=$('#board');
+function lpMove(y){if(!lp||!lp.on||!G)return;const rh=BD.querySelector('.fc').offsetHeight||56,ns=Math.max(1,Math.min(12,lp.s0+Math.round((lp.y-y)/rh)));if(ns!==G.s){G.s=ns;render();try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}}
+function lpEnd(){if(!lp)return;clearTimeout(lp.t);if(lp.on){BD.classList.remove('drag');sup=true;setTimeout(()=>sup=false,350)}lp=null}
+BD.addEventListener('pointerdown',e=>{if(!G||(e.pointerType==='mouse'&&e.button))return;lp={id:e.pointerId,x:e.clientX,y:e.clientY,s0:G.s,on:false};
+ lp.t=setTimeout(()=>{if(!lp)return;lp.on=true;BD.classList.add('drag');try{BD.setPointerCapture(lp.id)}catch(_){}try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},330)});
+BD.addEventListener('pointermove',e=>{if(!lp)return;if(!lp.on){if(Math.abs(e.clientY-lp.y)>9||Math.abs(e.clientX-lp.x)>9){clearTimeout(lp.t);lp=null}return}lpMove(e.clientY)});
+BD.addEventListener('pointerup',lpEnd);BD.addEventListener('pointercancel',()=>{if(lp&&!lp.on)lpEnd()});
+document.addEventListener('touchmove',e=>{if(lp&&lp.on){e.preventDefault();lpMove(e.touches[0].clientY)}},{passive:false});
+document.addEventListener('touchend',()=>{if(lp&&lp.on)lpEnd()});
+BD.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('click',e=>{if(sup&&e.target.closest('#board')){e.stopPropagation();e.preventDefault()}},true);
+
+/* svar med gitar: knips én streng om gangen */
+let MS=null,MT=0,playEnd=0;
+function pitch(x,sr){const n=x.length;let e=0;for(let i=0;i<n;i++)e+=x[i]*x[i];const rms=Math.sqrt(e/n);if(rms<.006)return[0,rms];
+ const minL=Math.floor(sr/1400),maxL=Math.min(Math.floor(sr/70),n>>1),ns=new Float32Array(maxL+2);
+ for(let L=minL;L<=maxL+1;L++){let r=0,m=0;for(let i=0;i<n-L;i++){const a=x[i],b=x[i+L];r+=a*b;m+=a*a+b*b}ns[L]=m?2*r/m:0}
+ let L=minL;while(L<maxL&&ns[L]>0)L++;const pk=[];let pos=false,bi=0,bv=-1,mx=0;
+ for(;L<=maxL;L++){if(ns[L]>0){pos=true;if(ns[L]>bv){bv=ns[L];bi=L}}else if(pos){pk.push([bi,bv]);mx=Math.max(mx,bv);pos=false;bv=-1}}
+ if(!pk.length||mx<.65)return[0,rms];const p=pk.find(q=>q[1]>=.88*mx)[0],a=ns[p-1],b=ns[p],c=ns[p+1],d=a-2*b+c,sh=d?(a-c)/(2*d):0;
+ return[sr/(p+sh),rms]}
+function lpShow(t,h,btns){$('#lpn').hidden=false;$('#lpt').textContent=t;$('#lph').textContent=h||'';$('#lpb').hidden=!btns;$('#lpx').hidden=!!btns}
+function micOff(full){G&&(G.mic=null);$('#lpn').hidden=true;clearInterval(MT);if(full&&MS){MS.st.getTracks().forEach(t=>t.stop());MS=null}}
+const MICMSG='Inne i Claude-appen er mikrofonen blokkert. Åpne den frittstående versjonen av spillet i nettleseren, og gi tilgang når den spør.';
+async function getMic(){ac();if(MS)return true;try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const an=AC.createAnalyser();an.fftSize=2048;AC.createMediaStreamSource(st).connect(an);MS={st,an,buf:new Float32Array(2048)};return true}catch(e){return false}}
+async function micStart(){if(!G||G.done)return;
+ if(!await getMic())return lpShow('Fikk ikke tilgang til mikrofonen',MICMSG,false);
+ G.u=G.u.map((f,s)=>s===G.lock?f:-1);G.mk=[];G.mic={s:-1,cnt:0,last:0,wait:false,prev:0};nextStr();
+ clearInterval(MT);MT=setInterval(listen,40)}
+function nextStr(){const m=G.mic;do m.s++;while(m.s===G.lock);if(m.s>5){micOff();$('#fb').textContent='Grepet er lest inn. Sjekk når du er klar.';return render()}
+ m.cnt=0;m.last=0;lpShow(`Knips ${['den dype E','A','D','G','B','den lyse e'][m.s]}-strengen`,'Hører: –',true);render()}
+function listen(){const m=G&&G.mic;if(!m||!MS)return;if(AC.currentTime<playEnd){m.cnt=0;return}
+ MS.an.getFloatTimeDomainData(MS.buf);const[f,rms]=pitch(MS.buf,AC.sampleRate);
+ if(m.wait){if(rms>Math.max(.012,m.prev*1.6)||rms<.004)m.wait=false;m.prev=rms*.5+m.prev*.5;return}
+ m.prev=rms*.5+m.prev*.5;if(!f){m.cnt=0;return}
+ const mi=Math.round(69+12*Math.log2(f/440)),fr=mi-TU[m.s],ok=fr>=0&&fr<=17;
+ $('#lph').textContent=`Hører: ${NM[(mi%12+12)%12]}${Math.floor(mi/12)-1}`+(ok?` · bånd ${fr}`:' · finnes ikke på den strengen');
+ if(!ok){m.cnt=0;return}if(mi===m.last)m.cnt++;else{m.last=mi;m.cnt=1}
+ if(m.cnt>=3){G.u[m.s]=fr;G.mk[m.s]=null;if(fr>0&&(fr<G.s||fr>G.s+4))G.s=Math.max(1,Math.min(12,fr-2));m.wait=true;nextStr()}}
+function micBack(){const m=G.mic;let s=m.s;do s--;while(s===G.lock);if(s<0)return;G.u[s]=-1;m.s=s-1;if(m.s===G.lock)m.s--;m.wait=false;nextStr()}
+
+/* tegning */
+function render(){const s=G.s,rev=G.done,showT=rev&&G.view==='t',F=showT?G.t.f:G.u;
+ $('#posl').textContent=`Bånd ${s}–${s+4}`;document.querySelector('[data-p="-1"]').disabled=s<=1;document.querySelector('[data-p="1"]').disabled=s>=12;
+ board(F,showT);
+ $('#grip').textContent=F.map(f=>f<0?'x':f).join('  ');
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===G.view));
+ const n=G.u.filter(f=>f>=0).length;$('#act').textContent=rev?(G.round>=10?'Se resultat':'Neste akkord'):`Sjekk · ${3-G.checks} igjen`;$('#act').disabled=!rev&&!n;
+ $('#dots').innerHTML=Array.from({length:10},(_,j)=>{const r=G.res[j];return`<i class="${r==null?'':r>=2?'f':r===1?'h':'m'}"></i>`}).join('')}
+function tap(st,fr){if(!G||G.done||st===G.lock)return;const cur=G.u[st];
+ if(fr===0)G.u[st]=cur===0?-1:0;else G.u[st]=cur===fr?-1:fr;
+ G.mk[st]=null;if(G.u[st]>=0)tapNote(TU[st]+G.u[st]);render()}
+function burst(){const r=$('#pb').getBoundingClientRect(),nat=[0,4,7,11,2,9,5];for(let j=0;j<16;j++){const d=document.createElement('span'),a=j/16*6.283,ds=70+Math.random()*60;d.style.cssText=`position:absolute;z-index:9;pointer-events:none;width:11px;height:11px;border-radius:${j%2?'3px':'50%'};left:${r.left+r.width/2-5}px;top:${r.top+scrollY+r.height/2-5}px;background:${CL[nat[j%7]]};transition:transform .75s ease-out,opacity .75s`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${Math.cos(a)*ds}px,${Math.sin(a)*ds}px) rotate(160deg) scale(.2)`;d.style.opacity='0'}));setTimeout(()=>d.remove(),850)}}
+function renderHome(){
+ $('#tabs').innerHTML=[['ff','Form & Farge'],['n','Finn noten'],['t','Finn tonen']].map(([k,l])=>`<button data-a="tab" data-k="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('');
+ drawLogo();if(S.tab==='ff')renderFF();else renderList(S.tab)}
+function drawLogo(){
+ const fr=[-1,3,2,4,3,-1],cols=[null,0,4,11,2,null],lb=[null,'R','3','7','9',null];let g='';
+ for(let i=0;i<6;i++)g+=`<line x1="40" y1="${20+i*26}" x2="690" y2="${20+i*26}" stroke="currentColor" stroke-width="${3.4-i*.4}" opacity=".55"/>`;
+ g+=`<rect x="34" y="14" width="10" height="142" rx="3" fill="currentColor"/>`;for(let f=1;f<=5;f++)g+=`<line x1="${40+f*130}" y1="20" x2="${40+f*130}" y2="150" stroke="currentColor" stroke-width="3" opacity=".3"/>`;
+ fr.forEach((f,s)=>{if(f<0)return;const y=20+(5-s)*26,x=40+f*130-65;g+=`<g class="p" style="animation-delay:${s*90}ms"><circle cx="${x}" cy="${y}" r="21" fill="${CL[cols[s]]}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="800" fill="${DK.has(cols[s])?'#17161A':'#fff'}">${lb[s]}</text></g>`});
+ $('#logo').innerHTML=g}
+function renderFF(){
+ let nx=LV.find(L=>open(L.i)&&stars(L.i)<2)||LV[LV.length-1];
+ const tot=Object.values(S.lv).reduce((a,v)=>a+v.st,0);
+ $('#cont').innerHTML=`<div class="k">${S.lv[nx.i]?'Fortsett':'Neste opp'} · Nivå ${nx.i+1}</div><h3>${nx.n}</h3><p class="mut">${nx.ds}</p><button class="btn" data-a="go" data-l="${nx.i}">Spill</button><div class="sum"><div><b>${S.solved}</b><span class="mut">akkorder løst</span></div><div><b>${tot} / ${LV.length*3}</b><span class="mut">stjerner</span></div></div>`;
+ $('#map').innerHTML=W.map(([wn,wd],wi)=>`<div class="wl"><h3>${wn}</h3><p class="mut">${wd}</p></div><div class="lvls">${LV.filter(L=>L.w===wi).map(L=>{const o=open(L.i),st=stars(L.i);return`<button class="lvl" data-a="go" data-l="${L.i}" ${o?'':'disabled'}><div class="tp"><span>Nivå ${L.i+1}</span>${o?`<span class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></span>`:'<span>Låst</span>'}</div><h4>${L.n}</h4><p>${L.ds}</p><span class="tag">${L.a?'Bassen vist':'Finn bassen selv'}</span></button>`}).join('')}</div>`).join('')}
+function renderSet(){const T=[['tap','Spill tonen når du trykker på brettet'],['h','Kall B for H (norsk tonenavn)'],['open','Alle nivåer åpne']];
+ $('#tgs').innerHTML=T.map(([k,l])=>`<button class="tg" data-t="${k}" aria-pressed="${!!S.set[k]}"><span>${l}</span><i></i></button>`).join('');$('#rst').textContent='Nullstill all fremgang';$('#rst').dataset.c=''}
+function show(id){if(id!=='ng')nStop();['home','play','end','ng'].forEach(s=>$('#'+s).hidden=s!==id);scrollTo(0,0);if(id==='home')renderHome()}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;
+ if(t.dataset.st!=null)return tap(+t.dataset.st,+t.dataset.fr);
+ if(t.dataset.p&&G){G.s=Math.max(1,Math.min(12,G.s+ +t.dataset.p));return render()}
+ if(t.dataset.v&&G){G.view=t.dataset.v;return render()}
+ if(t.dataset.h&&G){const h=t.dataset.h;if(h==='arp'){if(!G.done)G.helps++;return strum(G.t.ms,true)}if(h==='mine'){const m=userMs();return m.length&&strum(m)}if(h==='clear'&&!G.done){G.u=G.u.map((f,s)=>s===G.lock?f:-1);G.mk=[];if(G.mic){G.mic.s=-1;G.mic.wait=false;return nextStr()}return render()}
+ if(h==='mic')return G.mic?micOff():micStart();return}
+ if(t.dataset.m&&G){const k=t.dataset.m;if(k==='mute'&&G.mic){G.u[G.mic.s]=-1;G.mic.wait=false;return nextStr()}if(k==='back'&&G.mic)return micBack();if(k==='stop'||k==='close')return micOff();return}
+ if(t.dataset.t){S.set[t.dataset.t]=S.set[t.dataset.t]?0:1;save();return renderSet()}
+ if(t.id==='pb'&&G)return strum(G.t.ms);
+ if(t.id==='act'&&G)return G.done?next():check();
+ if(t.id==='give'&&G&&!G.done){G.checks=3;return finish(false)}
+ if(t.id==='back'){clr();micOff(true);if(AC)newBus();G=null;return show('home')}
+ if(t.id==='rst'){if(t.dataset.c){S=fresh();save();renderSet();renderHome()}else{t.dataset.c='1';t.textContent='Trykk igjen for å slette alt'}return}
+ if(a==='go')return start(+t.dataset.l);
+ if(a==='home')return show('home');
+ if(a==='set'){renderSet();$('#sheet').hidden=false;return}
+ if(a==='close'){$('#sheet').hidden=true;renderHome()}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){$('#sheet').hidden=true;renderHome()}});
+document.addEventListener('keydown',e=>{if(G&&!$('#play').hidden&&e.key===' '){e.preventDefault();strum(G.t.ms)}});
+/* ---------- Finn noten og Finn tonen ---------- */
+const NSH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],NFL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'],ACC=new Set([1,3,6,8,10]),A6=[0,1,2,3,4,5];
+const SDESC=str=>str.length===6?'hele brettet':str.length===1?['den dype E-strengen','A-strengen','D-strengen','G-strengen','B-strengen','den lyse e-strengen'][str[0]]:'de markerte strengene';
+function nm(pc,fl){let n=(fl?NFL:NSH)[pc];if(S.set.h){if(n==='B')n='H';else if(n==='B♭')n='B'}return n}
+const nmo=(m,fl)=>nm(((m%12)+12)%12,fl)+(Math.floor(m/12)-1);
+const NL=[
+ ['Dype E, første bånd','Naturtonene på den dype E-strengen, bånd 0–5.',[0],0,5,0,'l',3],
+ ['Dype E, hele veien','Hele strengen opp til 12. bånd.',[0],0,12,0,'l',3],
+ ['A-strengen','Den andre ankerstrengen – grunntonene i A-form-grepene.',[1],0,12,0,'l',3],
+ ['E og A sammen','Begge ankerstrengene om hverandre.',[0,1],0,12,0,'l',2.5],
+ ['Halvtonene','E og A, nå med ♯ og ♭.',[0,1],0,12,1,'l',3],
+ ['D og G','Tips: oktaven ligger to strenger opp og to bånd fram.',[2,3],0,12,0,'l',3],
+ ['B og lyse e','Den lyse e-strengen er en kopi av den dype.',[4,5],0,12,0,'l',3],
+ ['Første posisjon','Alle strenger, bånd 0–4, alle toner.',A6,0,4,1,'l',3],
+ ['Midt på halsen','Alle strenger, bånd 5–9.',A6,5,9,1,'l',3.5],
+ ['Opp mot 12','Alle strenger, bånd 7–12.',A6,7,12,1,'l',3.5],
+ ['Finn alle','Finn hver eneste plass tonen finnes, bånd 0–12.',A6,0,12,0,'a',15],
+ ['Hele halsen','Alle toner, alle strenger, bånd 0–12.',A6,0,12,1,'l',3],
+ ['Noter: første posisjon','Les noten og finn nøyaktig den tonen.',A6,0,4,0,'s',4],
+ ['Noter: hele halsen','Alle toner, riktig oktav, hvor som helst.',A6,0,12,1,'s',5]
+].map(([n,ds,str,lo,hi,acc,m,t],i)=>({i,k:'n',n,ds,str,lo,hi,acc,m,t}));
+const TL=[
+ ['Naboer','Referansetonen står på brettet. Målet er maks fire halvtoner unna, på samme streng.',[1],0,9,'r',4,6],
+ ['Én streng','Opp til en oktav fra referansen, på A-strengen.',[1],0,12,'r',12,6],
+ ['To strenger','D- og G-strengen, opp til en oktav.',[2,3],0,9,'r',12,6],
+ ['Første posisjon','Alle strenger, bånd 0–4.',A6,0,4,'r',12,7],
+ ['Midt på halsen','Alle strenger, bånd 5–9.',A6,5,9,'r',12,7],
+ ['Hele halsen','Bånd 0–12.',A6,0,12,'r',12,8],
+ ['Referanse av og til','Referansen kommer bare hver fjerde runde. Husk den.',A6,0,7,'s',24,7],
+ ['Uten referanse','Bare tonen. Spill den igjen så ofte du vil.',A6,0,7,'n',24,8]
+].map(([n,ds,str,lo,hi,ref,iv,t],i)=>({i,k:'t',n,ds,str,lo,hi,ref,iv,t}));
+const LS=k=>k==='n'?NL:TL,SS=k=>k==='n'?S.nl:S.tl;
+const nStars=(k,i)=>(SS(k)[i]&&SS(k)[i].st)||0;
+const nOpen=(k,i)=>i===0||S.set.open||nStars(k,i-1)>=2||!!SS(k)[i];
+const fmt=x=>x.toFixed(1).replace('.',',');
+let N=null,NT=0,MT2=0;
+const zone=L=>L.str.flatMap(s=>Array.from({length:L.hi-L.lo+1},(_,j)=>[s,L.lo+j]));
+const mid=([s,f])=>TU[s]+f;
+function nStart(k,i,rush){nStop();const L=LS(k)[i];N={k,L,round:0,cnt:0,res:[],times:[],rush:rush||0,score:0,prev:-1,mic:false,mg:null};
+ if(rush)N.end=performance.now()+rush*1000;show('ng');$('#ngt').textContent=(rush?'Tidsprøve · ':'')+L.n;$('#ngmic').hidden=k==='n'&&L.m==='a';$('#ngmic').setAttribute('aria-pressed','false');$('#nghr').textContent='';nRound();requestAnimationFrame(nTick)}
+function nStop(){clearTimeout(NT);clearInterval(MT2);if(N){N.dead=true;N=null}}
+function playNotes(list,gap=.9){const a=ac();clr();const out=newBus();const t=a.currentTime+.04;list.forEach((m,j)=>pluck(out,m,t+j*gap,.6));playEnd=t+(list.length-1)*gap+1.3}
+function nRound(){if(!N)return;if(!N.rush&&N.round>=10)return nEnd();
+ const L=N.L,z=zone(L);N.wrong=0;N.marks={};N.done=false;N.ref=null;
+ if(N.k==='n'){let pos;for(let t=0;t<60;t++){pos=z[Math.floor(Math.random()*z.length)];const pc=mid(pos)%12;if(!L.acc&&ACC.has(pc))continue;if(pc===N.prev%12&&t<50)continue;if(L.m==='s'&&mid(pos)===N.prev&&t<50)continue;break}
+  const m=mid(pos);N.tm=m;N.pc=m%12;N.fl=ACC.has(N.pc)&&Math.random()<.5;N.prev=m;
+  if(L.m==='a'){N.need=z.filter(p=>mid(p)%12===N.pc).map(p=>p.join());N.found=[]}
+  drawPrompt();N.t0=performance.now()}
+ else{const refNow=L.ref==='r'||(L.ref==='s'&&N.cnt%4===0);let tg;
+  if(L.ref==='r'){for(let t=0;t<60;t++){const r=z[Math.floor(Math.random()*z.length)],c=z.filter(p=>mid(p)!==mid(r)&&Math.abs(mid(p)-mid(r))<=L.iv);if(!c.length)continue;N.ref=r;tg=c[Math.floor(Math.random()*c.length)];if(mid(tg)!==N.prev||t>50)break}}
+  else{do tg=z[Math.floor(Math.random()*z.length)];while(mid(tg)===N.prev&&z.length>2);if(refNow){let r;do r=z[Math.floor(Math.random()*z.length)];while(mid(r)===mid(tg));N.ref=r}}
+  N.tm=mid(tg);N.prev=N.tm;N.fl=false;drawPrompt();
+  if(N.ref){playNotes([mid(N.ref),N.tm]);N.t0=performance.now()+900}else{playNotes([N.tm]);N.t0=performance.now()}}
+ $('#ngfb').textContent='';renderNB();renderND()}
+function staffSvg(m,fl){const w=m+12,pc=w%12,oct=Math.floor(w/12)-1,n=(fl?NFL:NSH)[pc],st=oct*7+'CDEFGAB'.indexOf(n[0]),g=10,B=118,y=B-(st-30)*g/2;
+ let h='';for(let i=0;i<5;i++)h+=`<line x1="20" x2="300" y1="${B-i*g}" y2="${B-i*g}" stroke="currentColor" stroke-width="1.6"/>`;
+ for(let k=28;k>=st;k-=2){const yy=B-(k-30)*g/2;h+=`<line x1="178" x2="216" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-width="1.6"/>`}
+ for(let k=40;k<=st;k+=2){const yy=B-(k-30)*g/2;h+=`<line x1="178" x2="216" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-width="1.6"/>`}
+ h+=`<text x="26" y="${B+12}" font-size="66" font-family="'Noto Music',serif" fill="currentColor">𝄞</text><text x="44" y="${B+30}" font-size="13" font-weight="800" fill="currentColor">8</text>`;
+ if(n.length>1)h+=`<text x="${fl?163:160}" y="${y+7}" font-size="24" font-family="'Noto Music',serif" fill="currentColor">${fl?'♭':'♯'}</text>`;
+ h+=`<ellipse cx="197" cy="${y}" rx="8.2" ry="6" transform="rotate(-20 197 ${y})" fill="currentColor"/>`;
+ return`<svg viewBox="0 0 320 180" role="img" aria-label="Note ${nmo(m,fl)}">${h}</svg>`}
+function drawPrompt(){const L=N.L;let h='';
+ if(N.k==='n'){if(L.m==='s')h=staffSvg(N.tm,N.fl)+`<p>Finn nøyaktig denne tonen · ${SDESC(L.str)}</p>`;
+  else h=`<div class="big">${nm(N.pc,N.fl)}</div><p>${L.m==='a'?`Finn alle ${nm(N.pc,N.fl)}-er · ${N.need.length} igjen`:`Finn ${nm(N.pc,N.fl)} · ${SDESC(L.str)}`}</p>`}
+ else h=`<div class="row"><button id="ngplay" aria-label="Spill tonen"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>${N.ref?'<button class="pill" id="ngref">Referanse</button>':''}</div><p>${N.ref?'Referansen står på brettet. Finn tonen du hører.':'Finn tonen du hører.'}</p>`;
+ $('#ngp').innerHTML=h}
+function showAll(s,f){if(!N.done)return false;if(N.k==='n'&&N.L.m==='l')return(TU[s]+f)%12===N.pc;return TU[s]+f===N.tm}
+function renderNB(){const L=N.L,rows=[];for(let f=L.lo;f<=L.hi;f++)rows.push(f);const H=rows.length<=6?54:rows.length<=10?44:40;
+ let h='<div></div>'+SN.map(x=>`<div class="sn">${x}</div>`).join('');
+ rows.forEach(f=>{h+=`<div class="fn${[3,5,7,9,12].includes(f)?' in':''}">${f||''}</div>`;
+  for(let s=0;s<6;s++){const act=L.str.includes(s),k=s+','+f,mk=N.marks[k],m=TU[s]+f;let c='';
+   if(mk==='g')c=`<span class="dot ok">${nm(m%12,N.fl)}</span>`;else if(mk==='r')c=`<span class="dot no">${N.k==='t'||S.set.tap?nm(m%12):''}</span>`;
+   else if(act&&showAll(s,f))c=`<span class="dot gh">${nm(m%12,N.fl)}</span>`;
+   else if(N.ref&&N.ref[0]===s&&N.ref[1]===f)c=`<span class="dot ref">ref</span>`;
+   h+=`<button class="nc${f===0?' op':''}${f===L.lo&&f>0?' top':''}${act?'':' off'}" style="--w:${WD[s]}px;--h:${H}px" data-ns="${s}" data-nf="${f}" ${act?'':'disabled'} aria-label="${SN[s]}-streng, bånd ${f}">${c}</button>`}});
+ $('#nb').innerHTML=h}
+function renderND(){if(N.rush){$('#ngd').innerHTML=`<b>${N.score}</b>`;return}$('#ngd').innerHTML=Array.from({length:10},(_,j)=>{const r=N.res[j];return`<i class="${r==null?'':r>=3?'f':r>=1?'h':'m'}"></i>`}).join('')}
+function nTick(){if(!N||N.dead)return;const now=performance.now();
+ if(N.rush){const left=Math.max(0,(N.end-now)/1000);$('#ngclk').textContent=fmt(left)+' s';$('#ngclk').className='clk rush';if(left<=0)return nRushEnd()}
+ else{$('#ngclk').className='clk';if(!N.done)$('#ngclk').textContent=fmt(Math.max(0,(now-N.t0)/1000))+' s'}
+ requestAnimationFrame(nTick)}
+function nTap(s,f){if(!N)return;if(N.done){clearTimeout(NT);return nRound()}const m=TU[s]+f;
+ if(N.k==='t'||S.set.tap){const a=ac();pluck(M,m,a.currentTime+.01,.55);playEnd=a.currentTime+1}
+ nAnswer(m,[s,f])}
+function nAnswer(m,pos){if(!N||N.done)return;const L=N.L;
+ if(N.k==='n'&&L.m==='a'){if(!pos)return;const k=pos.join();if(N.need.includes(k)){if(!N.found.includes(k)){N.found.push(k);N.marks[k]='g'}if(N.found.length===N.need.length)return nOk()}else{N.wrong++;N.marks[k]='r'}drawPrompt();$('#ngp p').textContent=`Finn alle ${nm(N.pc,N.fl)}-er · ${N.need.length-N.found.length} igjen`;return renderNB()}
+ const ok=N.k==='n'&&L.m==='l'?((m%12)+12)%12===N.pc:m===N.tm;
+ if(pos)N.marks[pos.join()]=ok?'g':'r';
+ if(ok)return nOk();
+ N.wrong++;$('#ngfb').textContent=pos?(N.k==='n'&&L.m==='s'&&((m%12)+12)%12===N.pc?'Riktig tone, feil oktav':'Ikke den'):`Du spilte ${nmo(m)}`;renderNB()}
+function nOk(){N.done=true;const dt=Math.max(0,(performance.now()-N.t0)/1000),L=N.L;N.times.push(dt);N.cnt++;
+ const pts=N.k==='t'?(N.wrong===0?3:N.wrong<=2?2:N.wrong<=5?1:0):L.m==='a'?(N.wrong===0?3:N.wrong<=2?1:0):(N.wrong===0?3:N.wrong===1?1:0);
+ if(N.rush){if(pts>=2)N.score++}else{N.res.push(pts);N.round++}
+ $('#ngclk').textContent=fmt(dt)+' s';$('#ngfb').textContent=(N.k==='t'?nmo(N.tm)+' · ':'')+(N.wrong?`${N.wrong} bom`:(dt<=L.t?'Rask og riktig!':'Riktig'));
+ try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+ renderNB();renderND();NT=setTimeout(()=>{if(N&&N.done)nRound()},N.rush?380:(N.k==='n'&&L.m==='l'?1100:900))}
+function nEnd(){const{k,L}=N,tot=N.res.reduce((a,b)=>a+b,0)/30,avg=N.times.reduce((a,b)=>a+b,0)/N.times.length,st=tot>=.9&&avg<=L.t?3:tot>=.7?2:tot>=.45?1:0;
+ const p=SS(k)[L.i]||{st:0,best:0,bt:99};SS(k)[L.i]={st:Math.max(p.st,st),best:Math.max(p.best,tot),bt:Math.min(p.bt||99,avg)};save();
+ const nx=LS(k)[L.i+1],no=nx&&nOpen(k,nx.i);
+ const msg=st===3?'Raskt og presist. Videre!':st===2?(avg>L.t?`Bestått. For tre stjerner: snitt under ${fmt(L.t)} s.`:'Bestått – neste nivå er åpent.'):st===1?'Godt på vei. 70 % åpner neste nivå.':'Ta en runde til i ro og mak.';
+ nStop();$('#endc').innerHTML=`<p class="mut">${k==='n'?'Finn noten':'Finn tonen'} · Nivå ${L.i+1} · ${L.n}</p><div class="big">${fmt(avg)}<span style="font-size:.35em;letter-spacing:0;margin-left:.2em" class="mut">s snitt</span></div><div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><p>${msg}</p><p class="mut">${Math.round(tot*100)} % presisjon · mål ${fmt(L.t)} s</p>
+ <div class="bts">${no?`<button class="btn" data-a="ngo" data-k="${k}" data-l="${nx.i}">Neste nivå</button>`:''}<button class="btn ${no?'alt':''}" data-a="ngo" data-k="${k}" data-l="${L.i}">Prøv igjen</button><button class="btn alt" data-a="nrush" data-k="${k}" data-l="${L.i}">Tidsprøve 60 sek</button><button class="btn alt" data-a="home">Til start</button></div>`;show('end')}
+function nRushEnd(){const{k,L}=N,key=k+L.i,best=S.nr[key]||0,nb=N.score>best;if(nb)S.nr[key]=N.score;save();const sc=N.score;nStop();
+ $('#endc').innerHTML=`<p class="mut">Tidsprøve · ${L.n}</p><div class="big">${sc}</div><p>riktige på 60 sekunder</p>${nb?'<p style="font-weight:800;font-size:20px;color:#E4432D">Ny rekord!</p>':`<p class="mut">Rekord: ${best}</p>`}
+ <div class="bts"><button class="btn" data-a="nrush" data-k="${k}" data-l="${L.i}">Én gang til</button><button class="btn alt" data-a="home">Til start</button></div>`;show('end')}
+async function nMic(){if(!N)return;if(N.mic){N.mic=false;clearInterval(MT2);$('#ngmic').setAttribute('aria-pressed','false');$('#nghr').textContent='';return}
+ if(!await getMic()){$('#nghr').textContent=MICMSG;return}N.mic=true;N.mg={wait:false,prev:0,cnt:0,last:0};$('#ngmic').setAttribute('aria-pressed','true');$('#nghr').textContent='Lytter …';clearInterval(MT2);MT2=setInterval(listen2,40)}
+function listen2(){if(!N||!N.mic||!MS)return;const g=N.mg;if(AC.currentTime<playEnd){g.cnt=0;return}
+ MS.an.getFloatTimeDomainData(MS.buf);const[f,rms]=pitch(MS.buf,AC.sampleRate);
+ if(g.wait){if(rms>Math.max(.012,g.prev*1.6)||rms<.004)g.wait=false;g.prev=rms*.5+g.prev*.5;return}
+ g.prev=rms*.5+g.prev*.5;if(!f){g.cnt=0;return}const mi=Math.round(69+12*Math.log2(f/440));
+ if(mi===g.last)g.cnt++;else{g.last=mi;g.cnt=1}
+ if(g.cnt>=3){g.wait=true;g.cnt=0;$('#nghr').textContent='Hørte '+nmo(mi);if(N.done){clearTimeout(NT);return nRound()}nAnswer(mi,null)}}
+function renderList(k){const Ls=LS(k),nx=Ls.find(L=>nOpen(k,L.i)&&nStars(k,L.i)<2)||Ls[Ls.length-1],tot=Object.values(SS(k)).reduce((a,v)=>a+v.st,0);
+ const G2=k==='n'?[['Én streng om gangen','Først naturtonene på ankerstrengene, så resten.',0,6],['Posisjoner','Alle strenger innenfor en del av halsen, så hele.',7,11],['Notesystem','Gitarnoter klinger en oktav lavere enn de står.',12,13]]:[['Med referanse','Du får en kjent tone å måle fra.',0,5],['Uten fast holdepunkt','Nå må tonen sitte i øret.',6,7]];
+ $('#cont').innerHTML=`<div class="k">${SS(k)[nx.i]?'Fortsett':'Neste opp'} · Nivå ${nx.i+1}</div><h3>${nx.n}</h3><p class="mut">${nx.ds}</p><div class="bts2"><button class="btn" data-a="ngo" data-k="${k}" data-l="${nx.i}">Spill</button><button class="btn alt" data-a="nrush" data-k="${k}" data-l="${nx.i}">Tidsprøve 60 sek</button></div><div class="sum"><div><b>${tot} / ${Ls.length*3}</b><span class="mut">stjerner</span></div><div><b>${fmt(nx.t)} s</b><span class="mut">mål for tre stjerner</span></div></div>`;
+ $('#map').innerHTML=G2.map(([wn,wd,a,b])=>`<div class="wl"><h3>${wn}</h3><p class="mut">${wd}</p></div><div class="lvls">${Ls.slice(a,b+1).map(L=>{const o=nOpen(k,L.i),st=nStars(k,L.i),r=SS(k)[L.i],rb=S.nr[k+L.i];return`<button class="lvl" data-a="ngo" data-k="${k}" data-l="${L.i}" ${o?'':'disabled'}><div class="tp"><span>Nivå ${L.i+1}</span>${o?`<span class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></span>`:'<span>Låst</span>'}</div><h4>${L.n}</h4><p>${L.ds}</p><span class="tm">Mål ${fmt(L.t)} s${r&&r.bt<99?` · beste snitt ${fmt(r.bt)} s`:''}${rb?` · tidsprøve ${rb}`:''}</span></button>`}).join('')}</div>`).join('')}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;
+ if(t.dataset.ns!=null)return nTap(+t.dataset.ns,+t.dataset.nf);
+ if(a==='tab'){S.tab=t.dataset.k;save();return renderHome()}
+ if(a==='ngo')return nStart(t.dataset.k,+t.dataset.l,0);
+ if(a==='nrush')return nStart(t.dataset.k,+t.dataset.l,60);
+ if(t.id==='nback'){nStop();return show('home')}
+ if(t.id==='ngmic')return nMic();
+ if(t.id==='ngplay'&&N)return playNotes([N.tm]);
+ if(t.id==='ngref'&&N&&N.ref)return playNotes([mid(N.ref)])});
+
+renderHome();
+}
+</script>
+</body>
+</html>
