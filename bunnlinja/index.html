@@ -36,6 +36,9 @@ h1,h2,h3,h4{margin:0;line-height:1.05;text-wrap:balance}
 .btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
 .pill{min-height:44px;padding:0 15px;border-radius:999px;background:var(--card);font-size:15px;font-weight:600}
 .stars{color:#E9B514;letter-spacing:2px}.stars span{color:var(--line)}
+.stk{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:#F1BF1C;color:#17161A;white-space:nowrap;flex:none}
+.stk.bump{animation:bump .35s cubic-bezier(.3,1.8,.5,1)}.stk.mile{background:#E4432D;color:#fff;animation:mile .7s cubic-bezier(.3,1.8,.5,1)}
+@keyframes bump{from{transform:scale(1.4)}}@keyframes mile{0%{transform:scale(1.9) rotate(-8deg)}60%{transform:scale(.95) rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -140,7 +143,7 @@ h1,h2,h3,h4{margin:0;line-height:1.05;text-wrap:balance}
 </style>
 <div class="bar">
   <button class="ico" id="back" aria-label="Tilbake"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <h2 id="pt"></h2><div id="top"></div>
+  <h2 id="pt"></h2><span class="stk" hidden></span><div id="top"></div>
 </div>
 <div id="tb"></div>
 <div class="stage">
@@ -231,7 +234,7 @@ const padS=L=>[...new Set(L.pal.map(bassOf))].sort((a,b)=>a-b);
 
 /* lagring */
 const KEY='bunnlinja.v1';
-const fresh=()=>({v:1,lv:{},deg:{},day:{d:'',s:0},streak:0,last:'',rush:{},rl:0,rd:90,set:{pad:1,cad:1,open:0}});
+const fresh=()=>({v:1,lv:{},deg:{},day:{d:'',s:0},streak:0,last:'',rush:{},rl:0,rd:90,set:{pad:1,cad:1,open:0,fx:1}});
 let S=fresh();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)S=Object.assign(fresh(),s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -275,6 +278,20 @@ function play(o={}){
  const end=(t-a.currentTime)*1000;$('#pb').classList.add('on');
  tm.push(setTimeout(()=>{hl(-1);$('#pb').classList.remove('on')},end+40))}
 function ping(s){const a=ac();bassN(M,bm(G.key+s),a.currentTime+.01,.45,.32)}
+/* lydeffekter og rekke – klokkespillet går i låtens toneart */
+let STK=0,BEST=0;
+function sfx(k){if(!S.set.fx)return;const a=ac(),t=a.currentTime+.01,key=G?G.key:0;
+ const tone=(m,dt,d,v)=>{const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),g2=a.createGain();o.type='triangle';o2.type='sine';o.frequency.value=hz(m);o2.frequency.value=hz(m+12);g2.gain.value=.35;
+  g.gain.setValueAtTime(0,t+dt);g.gain.linearRampToValueAtTime(v,t+dt+.006);g.gain.exponentialRampToValueAtTime(.0004,t+dt+d);o.connect(g);o2.connect(g2);g2.connect(g);g.connect(M);o.start(t+dt);o2.start(t+dt);o.stop(t+dt+d+.05);o2.stop(t+dt+d+.05)};
+ if(k==='bad'||k==='meh'){const o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(),bad=k==='bad';o.type=bad?'sawtooth':'triangle';o.frequency.setValueAtTime(bad?160:hz(60+key),t);o.frequency.exponentialRampToValueAtTime(bad?70:hz(59+key),t+.22);f.type='lowpass';f.frequency.value=bad?650:1400;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(bad?.12:.08,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+.28);o.connect(f);f.connect(g);g.connect(M);o.start(t);o.stop(t+.32);return}
+ const P=[0,2,4,7,9,12,14,16,19,21,24],b=72+key+P[Math.min(Math.max(STK-1,0),P.length-1)];
+ if(k==='mile'){[0,4,7,12,16].forEach((x,j)=>tone(b+x-12,j*.065,.55,.08));return}
+ tone(b,0,.2,.09);tone(b+7,.075,.32,.08)}
+function streak(ok){if(ok){STK++;BEST=Math.max(BEST,STK)}else STK=0;
+ document.querySelectorAll('.stk').forEach(e=>{e.hidden=STK<2;e.textContent=STK+' på rad';e.classList.remove('bump','mile');void e.offsetWidth;if(STK>=2)e.classList.add(STK%5===0?'mile':'bump')});
+ if(ok&&STK>=5&&STK%5===0)try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(_){}}
+const bestLine=()=>BEST>=2?`<p class="mut">Lengste rekke: ${BEST} på rad</p>`:'';
 function stopAll(){clr();if(AC)newBus();$('#pb').classList.remove('on')}
 
 /* oppgaver */
@@ -290,7 +307,7 @@ let G=null;
 const rnd12=()=>Math.floor(Math.random()*12);
 function start(i,rush){const L=LV[i];G={L,rush:rush||0,round:0,res:[],miss:{},key:rnd12(),kl:rush?5:3,seq:null,ans:[],cur:0,choose:-1,checked:false,helps:0,cadNext:true};
  if(rush)Object.assign(G,{score:0,combo:1,maxc:1,n:0,end:performance.now()+rush*1000+2600,over:false});
- show('play');newRound();if(rush)requestAnimationFrame(tick)}
+ STK=0;BEST=0;streak(false);show('play');newRound();if(rush)requestAnimationFrame(tick)}
 function newRound(){
  if(!G.rush&&G.round>=10)return endLevel();
  if(--G.kl<0){G.key=rnd12();G.kl=G.rush?4:2;G.cadNext=true}
@@ -311,6 +328,7 @@ function check(){if(!full()||G.checked)return;G.checked=true;G.choose=-1;let pts
  if(G.rush){G.score+=Math.round(pts*10*G.combo);G.n++;G.combo=fr===1?Math.min(G.combo+1,5):1;G.maxc=Math.max(G.maxc,G.combo)}
  else{G.res.push(fr);G.round++;addTime(Math.min((Date.now()-G.t0)/1000,90))}
  save();renderSlots();renderCh();renderTop();
+ streak(fr===1);sfx(fr===1?(STK>=5&&STK%5===0?'mile':'ok'):fr>=.5?'meh':'bad');
  const good=['Rett i bunn!','Spikret.','Bunnsolid.','Full pott.','Der satt den.'];
  $('#st').textContent=fr===1?good[Math.floor(Math.random()*good.length)]:fr>=.5?'Nesten. Hør fasiten.':'Hør fasiten og kjenn etter.';
  $('#info').textContent=`Toneart: ${NM[G.key]} ${G.L.m?'moll':'dur'} · ${G.seq.map(rn).join(' – ')}`;
@@ -322,11 +340,11 @@ function worst(){const e=Object.entries(G.miss).sort((a,b)=>b[1]-a[1])[0];return
 function endLevel(){stopAll();const L=G.L,acc=G.res.reduce((a,b)=>a+b,0)/G.res.length,st=acc>=.95?3:acc>=.8?2:acc>=.6?1:0;
  const p=S.lv[L.i]||{st:0,best:0};S.lv[L.i]={st:Math.max(p.st,st),best:Math.max(p.best,acc)};save();
  const nx=LV[L.i+1],msg=['Ta en runde til. «Bare bass» hjelper når det står fast.','Godt på vei. 80 % åpner neste nivå.','Bestått – neste nivå er åpent.','Perfekt øre. Videre!'][st];
- $('#endc').innerHTML=`<p class="mut">Nivå ${L.i+1} · ${L.n}</p><div class="big">${Math.round(acc*100)} %</div><div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><p>${msg}</p><p class="mut">${worst()}${G.helps?` Hjelp brukt ${G.helps} ganger.`:''}</p>
+ $('#endc').innerHTML=`<p class="mut">Nivå ${L.i+1} · ${L.n}</p><div class="big">${Math.round(acc*100)} %</div><div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><p>${msg}</p><p class="mut">${worst()}${G.helps?` Hjelp brukt ${G.helps} ganger.`:''}</p>${bestLine()}
  <div class="bts">${nx&&open(nx.i)?`<button class="btn" data-a="go" data-l="${nx.i}">Neste nivå</button>`:''}<button class="btn ${nx&&open(nx.i)?'alt':''}" data-a="go" data-l="${L.i}">Prøv igjen</button><button class="btn alt" data-a="rgo" data-l="${L.i}">Rush på dette nivået</button><button class="btn alt" data-a="home">Til start</button></div>`;
  G=null;show('end')}
 function endRush(){G.over=true;stopAll();const L=G.L,k=`${L.i}-${G.rush}`,best=S.rush[k]||0,nb=G.score>best;if(nb)S.rush[k]=G.score;addTime(G.rush);markDay();save();
- $('#endc').innerHTML=`<p class="mut">Rush · Nivå ${L.i+1} · ${G.rush===90?'90 sek':'3 min'}</p><div class="big">${G.score}</div><p>poeng · ${G.n} progresjoner · beste combo ×${G.maxc}</p>${nb?'<p class="nb">Ny rekord!</p>':`<p class="mut">Rekord: ${best}</p>`}<p class="mut">${worst()}</p>
+ $('#endc').innerHTML=`<p class="mut">Rush · Nivå ${L.i+1} · ${G.rush===90?'90 sek':'3 min'}</p><div class="big">${G.score}</div><p>poeng · ${G.n} progresjoner · beste combo ×${G.maxc}</p>${nb?'<p class="nb">Ny rekord!</p>':`<p class="mut">Rekord: ${best}</p>`}<p class="mut">${worst()}</p>${bestLine()}
  <div class="bts"><button class="btn" data-a="rgo" data-l="${L.i}">Én gang til</button><button class="btn alt" data-a="home">Til start</button></div>`;
  G=null;show('end')}
 
@@ -363,7 +381,7 @@ function renderHome(){
  $('#rush').innerHTML=`<div><h3>Rush</h3><p class="mut">Så mange progresjoner du rekker. Alt riktig gir combo, opp til ×5.</p><div class="ctl"><div class="step"><button data-a="rl" data-d="-1" aria-label="Forrige nivå">‹</button><span>Nivå ${rl.i+1} · ${rl.n}</span><button data-a="rl" data-d="1" aria-label="Neste nivå">›</button></div><div class="seg"><button data-a="rd" data-d="90" aria-pressed="${S.rd===90}">90 sek</button><button data-a="rd" data-d="180" aria-pressed="${S.rd===180}">3 min</button></div></div></div><div><button class="btn" data-a="rgo" data-l="${rl.i}">Start rush</button><p class="mut" style="margin:6px 0 0;font-size:14px;text-align:center">${best?`Rekord: ${best}`:'Ingen rekord ennå'}</p></div>`;
  $('#hm').innerHTML=DG.map((g,s)=>{const d=S.deg[s];return d&&d[1]?`<div class="d${FL.has(s)?' fl':''}" ${ts(s)}>${g}<small>${Math.round(d[0]/d[1]*100)} %</small></div>`:`<div class="no">${g}<small>–</small></div>`}).join('');
  $('#map').innerHTML=W.map(([wn],wi)=>`<div class="wl"><h3>${wn}</h3></div><div class="lvls">${LV.filter(L=>L.w===wi).map(L=>{const o=open(L.i),st=stars(L.i);return`<button class="lvl" data-a="go" data-l="${L.i}" ${o?'':'disabled'}><div class="tp"><span>Nivå ${L.i+1}</span>${o?`<span class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></span>`:'<span>Låst</span>'}</div><h4>${L.n}</h4><p>${L.ds}</p>${chips(L)}</button>`}).join('')}</div>`).join('')}
-function renderSet(){const T=[['pad','Spill tonen når du trykker et trinn (øving)'],['cad','Kadens før hver runde'],['open','Alle nivåer åpne']];
+function renderSet(){const T=[['pad','Spill tonen når du trykker et trinn (øving)'],['fx','Lydeffekter for riktig og feil'],['cad','Kadens før hver runde'],['open','Alle nivåer åpne']];
  $('#tgs').innerHTML=T.map(([k,l])=>`<button class="tg" data-t="${k}" aria-pressed="${!!S.set[k]}"><span>${l}</span><i></i></button>`).join('');$('#rst').textContent='Nullstill all fremgang';$('#rst').dataset.c=''}
 function show(id){['home','play','end'].forEach(s=>$('#'+s).hidden=s!==id);scrollTo(0,0);if(id==='home')renderHome()}
 
@@ -392,6 +410,7 @@ document.addEventListener('keydown',e=>{if(!G||$('#play').hidden||e.metaKey||e.c
  else if(e.key==='Enter'&&!G.rush){e.preventDefault();G.checked?newRound():check()}
  else if(e.key==='Backspace'&&!G.checked){const i=G.ans.map(a=>!!a.b||a.b===0).lastIndexOf(true);if(i>=0){G.ans[i]={b:null,c:null};G.cur=i;G.choose=-1;renderSlots();renderCh()}}});
 renderHome();
+window.tk={g:()=>G,check,bassOf,st:()=>[STK,BEST]};
 }
 </script>
 </body>
