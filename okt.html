@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/ff-192.png">
+<link rel="apple-touch-icon" href="icons/ff-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tonkey">
+<meta name="theme-color" content="#F4F0E7">
+<title>Tonkey · Økt fullført</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F0E7;--ink:#17161A;--mut:#6E695F;--card:#EAE4D7;--line:#D6CDBC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;gap:16px;padding:max(26px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom))}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.fl{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.fl b{width:104px;height:104px;border-radius:50%;background:var(--ink);display:grid;place-items:center;animation:pop .6s cubic-bezier(.3,1.7,.5,1) both}
+.fl i{position:absolute;width:11px;height:11px;border-radius:50%;animation:fly .9s ease-out both}
+@keyframes pop{from{transform:scale(.3)}}@keyframes fly{from{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+h1{margin:0;font-size:56px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.hero p{margin:0;font-size:17px;font-weight:600}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi div{background:var(--card);border-radius:16px;padding:12px;display:flex;flex-direction:column}
+.kpi b{font-size:24px;font-weight:800}.kpi span{font-size:13px;font-weight:700;color:var(--mut)}
+.box{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.box h2{margin:0;font-size:14px;font-weight:800}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:15px;font-weight:600}
+.bar{height:10px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.tag{font-size:12px;font-weight:800;background:#F1BF1C;border-radius:999px;padding:1px 7px;margin-left:4px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
+.wk div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wk span{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}
+.wk .done{background:var(--ink);box-shadow:none}.wk .frozen{background:#E3ECFB;box-shadow:inset 0 0 0 2px #9DB6EE}.wk .now{background:#E4432D;box-shadow:0 0 0 4px #F6C9C0}
+.sp{flex:1}
+.btn{display:grid;place-items:center;min-height:56px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:18px;font-weight:800;text-decoration:none;border:0;font-family:inherit;width:100%}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);min-height:50px;font-size:17px}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<script src="core.js"></script>
+<script>
+{
+const D=TK.data(),o=D.okt,$=s=>document.querySelector(s);
+if(!o||o.d!==TK.today()||!o.done){location.replace(TK.root)}
+else{
+const sn=TK.streakNow(),res=o.res.filter(Boolean),xp=res.reduce((a,r)=>a+(r.xp||0),0)+20;
+const acc=res.filter(r=>!r.skip&&r.acc!=null),hit=acc.length?Math.round(acc.reduce((a,r)=>a+r.acc,0)/acc.length*100):0;
+const best=Math.max(0,...res.map(r=>r.best||0));
+const C={bl:'#E4432D',fn:'#F1BF1C',ff:'#2D5AD6',ft:'#2E9C5A'};
+const rows=TK.stronger().filter(r=>r.l).slice(0,4).map(r=>{const to=Math.round(r.to*100),from=r.from==null?null:Math.round(r.from*100),up=from!=null&&to>from;
+ return`<div class="row"><span>${r.l}${from==null?'<span class="tag">Ny</span>':up?' <span class="mut" style="font-size:13px">↑</span>':''}</span><span class="bar" role="img" aria-label="${from!=null?'fra '+from+' % ':''}til ${to} %"><i style="width:${to}%;background:${C[r.g]}"></i>${from!=null?`<i style="left:${from}%;width:3px;background:#17161A;border-radius:0"></i>`:''}</span></div>`}).join('');
+const wk=TK.week().map(w=>`<div>${w.lab}<span class="${w.d===TK.today()?'now':w.st==='done'?'done':w.st==='frozen'?'frozen':''}"></span></div>`).join('');
+const dots=[['#E4432D','-60px','-40px'],['#2D5AD6','60px','-30px'],['#2E9C5A','-56px','40px'],['#DB5A9C','50px','44px'],['#F1BF1C','0','-66px']].map(([c,x,y],i)=>`<i style="background:${c};--x:${x};--y:${y};left:${[8,112,2,104,60][i]}px;top:${[6,18,104,110,0][i]}px;animation-delay:${.2+i*.05}s"></i>`).join('');
+const frzMsg=D.st.frz>=2?'Du har to streakfrys i banken.':`Ny frys om ${7-(sn.n%7)} ${7-(sn.n%7)===1?'dag':'dager'}.`;
+$('#app').innerHTML=`<div class="hero"><div class="fl">${dots}<b><svg width="56" height="56" viewBox="0 0 24 24" fill="#F1BF1C" aria-hidden="true"><path d="M12 2.5c.8 3.6 4.8 5.3 4.8 10.2a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.9 2.4-5 .3 1.8 1.1 2.7 2.4 3-.2-3.2-.9-5.6 0-8.2z"/></svg></b></div>
+<h1>${sn.n} ${sn.n===1?'dag':'dager'}</h1><p>Økta er i boks. ${frzMsg}</p></div>
+<div class="kpi"><div><b>+${xp}</b><span>XP</span></div><div><b>${hit} %</b><span>treff</span></div><div><b>${best}</b><span>lengste rekke</span></div></div>
+${rows?`<div class="box"><h2>Øvd i dag</h2>${rows}<span class="mut" style="font-size:13px;font-weight:600">Det du bommet på, kommer tilbake de neste dagene.</span></div>`:''}
+<div class="wk">${wk}</div><div class="sp"></div>
+<a class="btn" href="${TK.root}">Ferdig for i dag</a><button class="btn alt" id="more">Én økt til</button>`;
+$('#more').onclick=()=>TK.startOkt(true);
+try{const a=new(window.AudioContext||window.webkitAudioContext)();if(a.state==='running'){const t=a.currentTime+.05;[0,4,7,12].forEach((x,j)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=440*2**((72+x-69)/12);g.gain.setValueAtTime(0,t+j*.08);g.gain.linearRampToValueAtTime(.08,t+j*.08+.01);g.gain.exponentialRampToValueAtTime(.0005,t+j*.08+.6);o.connect(g).connect(a.destination);o.start(t+j*.08);o.stop(t+j*.08+.7)})}}catch(e){}
+}
+}
+</script>
+</body>
+</html>

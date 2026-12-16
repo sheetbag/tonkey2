@@ -12,54 +12,106 @@
 <meta name="theme-color" content="#F4F0E7">
 <title>Tonkey</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F4F0E7,#141317);--ink:light-dark(#17161A,#F2EEE6);--mut:light-dark(#6E695F,#A39E95);--card:light-dark(#EAE4D7,#211F25);--line:light-dark(#D6CDBC,#3A3640)}
+:root{--bg:#F4F0E7;--ink:#17161A;--mut:#6E695F;--card:#EAE4D7;--line:#D6CDBC}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:640px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 18px 40px}
-h1{margin:0;font-size:clamp(48px,13vw,72px);font-weight:800;letter-spacing:-.04em;line-height:1}
-.lede{margin:8px 0 22px;font-size:17px;max-width:36ch}
-.mark{display:flex;gap:7px;margin:0 0 16px}.mark i{width:16px;height:16px;border-radius:50%;animation:pp .45s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes pp{from{transform:scale(0)}}
-.games{display:grid;gap:10px}
-.g{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px;text-decoration:none;color:inherit;min-height:92px}
-.g img{width:64px;height:64px;border-radius:16px;display:block}
-.g .ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:30px}
-.g h2{margin:0;font-size:21px;line-height:1.1}
-.g p{margin:3px 0 0;font-size:14px;color:var(--mut);line-height:1.3}
-.g .st{text-align:right;font-weight:800;font-size:15px;white-space:nowrap}.g .st span{display:block;font-size:12px;font-weight:600;color:var(--mut)}
-.k{margin:26px 0 8px;font-size:14px;font-weight:700;color:var(--mut);letter-spacing:.02em}
-.foot{margin-top:26px;font-size:14px;color:var(--mut)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:3px}
+.pills{display:flex;gap:8px}
+.pill{display:flex;align-items:center;gap:5px;border-radius:999px;padding:6px 12px 6px 9px;font-weight:800;font-size:16px;white-space:nowrap}
+.pill.s{background:var(--ink);color:var(--bg)}.pill.s.off{background:var(--card);color:var(--mut)}
+.pill.f{background:#E3ECFB;color:#1F3F99}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
+.wk div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wk span{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--ink)}
+.wk .done{background:var(--ink);box-shadow:none}.wk .frozen{background:#E3ECFB;box-shadow:none}.wk .today{box-shadow:inset 0 0 0 3px #E4432D}.wk .cur{color:var(--ink)}
+.okt{background:var(--ink);color:var(--bg);border-radius:26px;padding:20px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.okt .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.okt h1{margin:0;font-size:34px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.okt .meta{font-size:14px;font-weight:600;color:#BDB7AC}
+.sts{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.sts li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:16px;font-weight:600}
+.sts li>i{width:12px;height:12px;border-radius:50%}
+.sts li small{color:#BDB7AC;font-weight:500;font-size:16px}
+.sts li.d{opacity:.45}.sts li.d b{text-decoration:line-through}
+.tg{font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;color:#BDB7AC}
+.tg.Svak{background:#E4432D;color:#fff}.tg.Ny{background:#F1BF1C;color:#17161A}
+.go{margin-top:4px;min-height:56px;border:0;border-radius:999px;background:#F1BF1C;color:#17161A;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.go.alt{background:none;color:var(--bg);box-shadow:inset 0 0 0 2px #4A4650;min-height:48px;font-size:16px}
+.donebox{display:flex;align-items:center;gap:10px;font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card .k{font-size:13px;font-weight:700;color:var(--mut)}
+.card p{margin:0;font-size:13px;font-weight:600;line-height:1.25}
+.xb{display:flex;align-items:center;gap:6px}.xb i{height:10px;border-radius:6px;min-width:4px}.xb b{font-size:13px}
+.ring{display:flex;align-items:center;gap:10px}.ring b{font-size:22px;font-weight:800}
+.ear{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;font-weight:700;border-radius:999px;padding:6px 12px}
+.h2{margin:8px 0 0;font-size:14px;font-weight:800;color:var(--mut)}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g{display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:20px;padding:14px;text-decoration:none;color:inherit;min-height:120px}
+.g img,.g .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:22px}
+.g h3{margin:0;font-size:17px;line-height:1.15}.g span{font-size:13px;font-weight:700;color:var(--mut)}
+.foot{font-size:13px;color:var(--mut);margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main class="wrap">
-  <div class="mark" aria-hidden="true"><i style="background:#E4432D"></i><i style="background:#F1BF1C;animation-delay:.08s"></i><i style="background:#2E9C5A;animation-delay:.16s"></i><i style="background:#2D5AD6;animation-delay:.24s"></i><i style="background:#DB5A9C;animation-delay:.32s"></i></div>
-  <h1>Tonkey</h1>
-  <p class="lede">Gehør og gripebrett. Velg et spill.</p>
-  <p class="k">Gripebrettet</p>
-  <div class="games" id="fret"></div>
-  <p class="k">Gehør</p>
-  <div class="games" id="ear"></div>
-  <p class="foot">Fremgangen lagres på denne telefonen.</p>
-</main>
+<main class="wrap" id="app"></main>
+<script src="core.js"></script>
 <script>
 {
-const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
-const sum=o=>Object.values(o||{}).reduce((a,v)=>a+((v&&v.st)||0),0);
-const ff=rd('formogfarge.v1'),bl=rd('bunnlinja.v1');
-const today=new Date().toISOString().slice(0,10);
-const blMin=bl.day&&bl.day.d===today?Math.floor((bl.day.s||0)/60):0;
-const card=(href,icon,name,desc,stars,max,extra)=>`<a class="g" href="${href}">${icon}<div><h2>${name}</h2><p>${desc}</p></div><div class="st">★ ${stars}/${max}<span>${extra||'stjerner'}</span></div></a>`;
-const dot=(c,t)=>`<div class="ic" style="background:${c};color:${t||'#fff'}" aria-hidden="true">`;
-document.getElementById('fret').innerHTML=
-  card('formogfarge/#ff','<img src="icons/ff-192.png" alt="">','Form &amp; Farge','Hør akkorden, bygg grepet tone for tone.',sum(ff.lv),36)+
-  card('formogfarge/#n',dot('#F1BF1C','#17161A')+'A</div>','Finn noten','Se tonen, finn den på halsen. Raskt.',sum(ff.nl),48);
-document.getElementById('ear').innerHTML=
-  card('bunnlinja/','<img src="icons/bl-192.png" alt="">','Bunnlinja','Hør bassgangen i progresjonen.',sum(bl.lv),60,blMin?`${blMin} min i dag`:'stjerner')+
-  card('formogfarge/#t',dot('#2D5AD6')+'♪</div>','Finn tonen','Hør tonen, finn den på gripebrettet.',sum(ff.tl),24);
+const $=s=>document.querySelector(s),t=TK.today();
+const FLAME='<svg width="18" height="18" viewBox="0 0 24 24" fill="#F1BF1C" aria-hidden="true"><path d="M12 2.5c.8 3.6 4.8 5.3 4.8 10.2a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.9 2.4-5 .3 1.8 1.1 2.7 2.4 3-.2-3.2-.9-5.6 0-8.2z"/></svg>';
+const SNOW='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"/></svg>';
+const CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F4F0E7" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},sum=o=>Object.values(o||{}).reduce((a,v)=>a+((v&&v.st)||0),0);
+const GC={bl:'#E4432D',fn:'#F1BF1C',ff:'#2D5AD6',ft:'#2E9C5A'};
+
+function render(){
+ TK.reload();
+ const sn=TK.streakNow(),o=TK.plan(),d=TK.day(),min=Math.floor(d.sec/60),G=TK.GOAL_MIN;
+ const wk=TK.week().map(w=>{const c=w.st==='done'?'done':w.st==='frozen'?'frozen':w.st==='today'?'today':'';
+  const inner=w.st==='done'?CHECK:w.st==='frozen'?SNOW.replace('currentColor','#1F3F99'):w.st==='today'?`${Math.min(min,G)}/${G}`:'';
+  return`<div class="${w.d===t?'cur':''}">${w.lab}<span class="${c}" ${w.st==='today'?`aria-label="${min} av ${G} minutter i dag"`:''}>${inner}</span></div>`}).join('');
+ const streakTxt=sn.n?`${sn.n} ${sn.n===1?'dag':'dager'}`:'0 dager';
+ const sts=o.st.map((s,i)=>`<li class="${o.done||i<o.i?'d':''}"><i style="background:${GC[s.g]}"></i><span><b>${s.title}</b> <small>· ${s.sub}</small></span><span class="tg ${s.tag}">${s.tag}</span></li>`).join('');
+ let btn;
+ if(o.done)btn=`<div class="donebox">${CHECK.replace('#F4F0E7','#3FBF72')} Dagens økt er fullført.</div><button class="go alt" id="go">Én økt til</button>`;
+ else if(o.i>0)btn=`<button class="go" id="go">Fortsett økta · ${o.i}/${o.st.length}</button>`;
+ else btn=`<button class="go" id="go">Start økta</button>`;
+ const xa=TK.xpWeek(0),xb=TK.xpUntilNow(1),mx=Math.max(xa,xb,1);
+ const vs=xa>xb?`${xa-xb} XP foran forrige uke`:xa===xb?'Likt med forrige uke':`${xb-xa} XP til du slår deg selv`;
+ const E=TK.ear(),chips=[...E.weak.map(x=>`<span class="chip" style="background:#F9D9D3;color:#8A2414">${x.it.l} · ${Math.round(x.s*100)} %</span>`),...E.nw.map(x=>`<span class="chip" style="background:#DCE5FA;color:#1F3F99">${x.it.l} · ny</span>`),...E.sure.map(x=>`<span class="chip" style="background:#D7F0E0;color:#1E6B3E">${x.it.l} · sikker</span>`)].join('');
+ const ff=rd('formogfarge.v1'),bl=rd('bunnlinja.v1');
+ const lost=sn.lost?`<div class="card" style="background:#F9D9D3"><p style="font-size:15px">Streaken på ${sn.lost} dager røk. Ny start i dag.</p></div>`:'';
+ $('#app').innerHTML=`
+<div class="top"><div class="logo"><span aria-hidden="true"><i style="background:#E4432D"></i><i style="background:#F1BF1C"></i><i style="background:#2D5AD6"></i></span>Tonkey</div>
+<div class="pills"><div class="pill s ${sn.n?'':'off'}" aria-label="Streak: ${streakTxt}">${FLAME}${streakTxt}</div><div class="pill f" aria-label="${TK.data().st.frz} streakfrys">${SNOW}${TK.data().st.frz}</div></div></div>
+<div class="wk">${wk}</div>${lost}
+<section class="okt" aria-label="Dagens økt"><div class="hd"><h1>Dagens økt</h1><span class="meta">ca. ${G} min · ${o.st.length} stasjoner</span></div><ul class="sts">${sts}</ul>${btn}</section>
+<div class="two">
+<div class="card"><span class="k">Du mot forrige uke</span><div class="xb"><i style="width:${Math.round(xa/mx*80)}%;background:#E4432D"></i><b>${xa}</b></div><div class="xb"><i style="width:${Math.round(xb/mx*80)}%;background:#C9BFAC"></i><b class="mut" style="color:var(--mut)">${xb}</b></div><p>${vs}</p></div>
+<div class="card"><span class="k">I dag</span><div class="ring"><b>${min}<span style="font-size:14px;color:var(--mut)"> / ${G} min</span></b></div><p>${d.xp} XP${d.done?' · dagsmålet nådd':` · ${Math.max(0,G-min)} min igjen til målet`}</p></div>
+</div>
+${chips?`<p class="h2">Øret ditt akkurat nå</p><div class="ear">${chips}</div>`:''}
+<p class="h2">Fri øving</p>
+<div class="games">
+<a class="g" href="bunnlinja/"><img src="icons/bl-192.png" alt=""><h3>Bunnlinja</h3><span>★ ${sum(bl.lv)}/60</span></a>
+<a class="g" href="formogfarge/#ff"><img src="icons/ff-192.png" alt=""><h3>Form &amp; Farge</h3><span>★ ${sum(ff.lv)}/36</span></a>
+<a class="g" href="formogfarge/#n"><span class="ic" style="background:#F1BF1C;color:#17161A" aria-hidden="true">A</span><h3>Finn noten</h3><span>★ ${sum(ff.nl)}/48</span></a>
+<a class="g" href="formogfarge/#t"><span class="ic" style="background:#2E9C5A;color:#fff" aria-hidden="true">♪</span><h3>Finn tonen</h3><span>★ ${sum(ff.tl)}/24</span></a>
+</div>
+<p class="foot">Dagsmålet er ${G} minutter eller én hel økt. Hver 7. dag på rad gir en streakfrys (maks 2). Fremgangen lagres på denne telefonen.</p>`;
+ $('#go').onclick=()=>TK.startOkt(o.done);
+}
+render();
+addEventListener('pageshow',e=>{if(e.persisted)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 }
 </script>
 </body>

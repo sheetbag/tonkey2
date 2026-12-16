@@ -1,8 +1,12 @@
 # Tonkey
 
-Personlige gehør- og gitarspill.
+Personlig, daglig gehørtrening for gitarister.
 
-- `index.html` – Form & Farge, Finn noten og Finn tonen
-- `bunnlinja/index.html` – Bunnlinja (bassgang og trinn)
+- `index.html` – hjemskjerm med Dagens økt, streak, ukestripe og fri øving
+- `okt.html` – skjermen når en økt er fullført
+- `core.js` – felles kjerne: lagring per dag og øvingspunkt, repetisjon, streak med frys, XP og planlegging av Dagens økt
+- `sw.js` – offline (nettverk først, cache som reserve)
+- `formogfarge/` – Form & Farge, Finn noten og Finn tonen
+- `bunnlinja/` – Bunnlinja
 
-Mikrofon-svar (gitar) krever at siden åpnes over https, for eksempel via GitHub Pages.
+Spillene kan kjøres som stasjoner i en økt med `?okt=<nr>`. Alt lagres i nettleseren (`localStorage`).
