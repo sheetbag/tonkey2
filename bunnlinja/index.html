@@ -340,8 +340,8 @@ function check(){if(!full()||G.checked)return;G.checked=true;G.choose=-1;let pts
 function tick(){if(!G||!G.rush||G.over)return;const left=G.end-performance.now(),bar=$('#tb i');if(bar)bar.style.width=Math.max(0,left/(G.rush*1000+2600)*100)+'%';if(left<=0)return endRush();requestAnimationFrame(tick)}
 function worst(){const e=Object.entries(G.miss).sort((a,b)=>b[1]-a[1])[0];return e?`Du bommet oftest på trinn ${DG[e[0]]}.`:'Ingen bom på bassen. Imponerende.'}
 function endLevel(){stopAll();const L=G.L,acc=G.res.reduce((a,b)=>a+b,0)/G.res.length,st=acc>=.95?3:acc>=.8?2:acc>=.6?1:0;TK.flush();
- if(G.st){const r={acc,xp:G.xp,best:BEST,line:`${String(Math.round(acc*G.res.length*10)/10).replace('.',',')} av ${G.res.length} riktige`};G=null;return TK.stationDone(r)}
  const p=S.lv[L.i]||{st:0,best:0};S.lv[L.i]={st:Math.max(p.st,st),best:Math.max(p.best,acc)};save();
+ if(G.st){const r={acc,xp:G.xp,best:BEST,line:`${String(Math.round(acc*G.res.length*10)/10).replace('.',',')} av ${G.res.length} riktige`};G=null;return TK.stationDone(r)}
  const nx=LV[L.i+1],msg=['Ta en runde til. «Bare bass» hjelper når det står fast.','Godt på vei. 80 % åpner neste nivå.','Bestått – neste nivå er åpent.','Perfekt øre. Videre!'][st];
  $('#endc').innerHTML=`<p class="mut">Nivå ${L.i+1} · ${L.n}</p><div class="big">${Math.round(acc*100)} %</div><div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><p>${msg}</p><p class="mut">${worst()}${G.helps?` Hjelp brukt ${G.helps} ganger.`:''}</p>${bestLine()}
  <div class="bts">${nx&&open(nx.i)?`<button class="btn" data-a="go" data-l="${nx.i}">Neste nivå</button>`:''}<button class="btn ${nx&&open(nx.i)?'alt':''}" data-a="go" data-l="${L.i}">Prøv igjen</button><button class="btn alt" data-a="rgo" data-l="${L.i}">Rush på dette nivået</button><button class="btn alt" data-a="home">Til start</button></div>`;

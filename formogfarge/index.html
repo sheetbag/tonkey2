@@ -259,6 +259,7 @@ const fresh=()=>({v:1,lv:{},solved:0,nl:{},tl:{},nr:{},tab:'ff',set:{tap:1,open:
 let S=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)S=Object.assign(fresh(),s);S.set=Object.assign(fresh().set,S.set)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 {const hh=location.hash.slice(1);if(['ff','n','t'].includes(hh))S.tab=hh}
+if(!S.nlv){const MP=[0,3,7,8,9,18,24,25,26,27,28,29,30,31,32,33],o={},r={};Object.entries(S.nl||{}).forEach(([i,v])=>{if(MP[i]!=null)o[MP[i]]=v});Object.entries(S.nr||{}).forEach(([k,v])=>{if(k[0]==='n'){const j=MP[+k.slice(1)];if(j!=null)r['n'+j]=v}else r[k]=v});S.nl=o;S.nr=r;S.nlv=2;save()}
 const stars=i=>(S.lv[i]&&S.lv[i].st)||0;
 const open=i=>i===0||S.set.open||stars(i-1)>=2||!!S.lv[i];
 
@@ -275,7 +276,7 @@ function pluck(out,m,t,v){const k=ks(m),s=AC.createBufferSource(),g=AC.createGai
 let tm=[];const clr=()=>{tm.forEach(clearTimeout);tm=[]};
 function strum(ms,arp,keep){const a=ac();clr();const out=keep?M:newBus();let t=a.currentTime+.04;const gap=arp?.34:.017;
  ms.forEach((m,j)=>pluck(out,m,t+j*gap,.55*(1-.04*j)));playEnd=t+ms.length*gap+1.6;const dur=(ms.length*gap+1.2)*1000;$('#pb').classList.add('on');tm.push(setTimeout(()=>$('#pb').classList.remove('on'),dur))}
-function tapNote(m,force){if((!S.set.tap&&!force)||(G&&G.mic))return;const a=ac();pluck(M,m,a.currentTime+.01,.5)}
+function tapNote(m,force){if((!S.set.tap&&!force)||(G&&G.mic))return;const a=ac();pluck(bus||newBus(),m,a.currentTime+.01,.5)}
 /* lydeffekter og rekke */
 let STK=0,BEST=0;
 function sfx(k){if(!S.set.fx)return;const a=ac(),t=a.currentTime+.01;
@@ -332,7 +333,8 @@ function finish(ok){micOff();G.done=true;const pts=ok?4-G.checks:0;G.res.push(pt
  setTimeout(()=>{if(G&&G.done)strum(G.t.ms,true)},350)}
 function fit(f){const fs=f.filter(x=>x>0);if(!fs.length){G.p=1;return}const lo=Math.min(...fs),hi=Math.max(...fs);let p=Math.max(1,Math.min(lo,12));if(hi>p+4)p=hi-4;if(G.p<=lo&&G.p+4>=hi)return;G.p=p}
 function endLevel(){clr();micOff(true);const L=G.L,tot=G.res.reduce((a,b)=>a+b,0),acc=tot/30,st=acc>=.9?3:acc>=.7?2:acc>=.45?1:0;TK.flush();
- if(G.st){const n=G.res.length,ok=G.res.filter(x=>x>0).length,r={acc:tot/(3*n),xp:tot*3,best:BEST,line:`${ok} av ${n} akkorder løst`};G=null;return TK.stationDone(r)}
+ if(G.st){const n=G.res.length,ok=G.res.filter(x=>x>0).length,a2=tot/(3*n),s2=a2>=.9?3:a2>=.7?2:a2>=.45?1:0,p2=S.lv[L.i]||{st:0,best:0};S.lv[L.i]={st:Math.max(p2.st,s2),best:Math.max(p2.best,Math.round(a2*30))};save();
+  const r={acc:a2,xp:tot*3,best:BEST,line:`${ok} av ${n} akkorder løst`};G=null;return TK.stationDone(r)}
  const p=S.lv[L.i]||{st:0,best:0};S.lv[L.i]={st:Math.max(p.st,st),best:Math.max(p.best,tot)};save();
  const nx=LV[L.i+1],no=open(nx?nx.i:0)&&nx,solved=G.res.filter(x=>x>0).length;
  const msg=['Tungt nivå. Prøv «Brutt» og sammenlign med «Mitt grep».','Godt på vei. 70 % åpner neste nivå.','Bestått – neste nivå er åpent.','Gehør og gripebrett i full harmoni.'][st];
@@ -462,13 +464,31 @@ const SDESC=str=>str.length===6?'hele brettet':str.length===1?['den dype E-stren
 function nm(pc,fl){let n=(fl?NFL:NSH)[pc];if(S.set.h){if(n==='B')n='H';else if(n==='B♭')n='B'}return n}
 const nmo=(m,fl)=>nm(((m%12)+12)%12,fl)+(Math.floor(m/12)-1);
 const NL=[
- ['Dype E, første bånd','Naturtonene på den dype E-strengen, bånd 0–5.',[0],0,5,0,'l',3],
- ['Dype E, hele veien','Hele strengen opp til 12. bånd.',[0],0,12,0,'l',3],
- ['A-strengen','Den andre ankerstrengen – grunntonene i A-form-grepene.',[1],0,12,0,'l',3],
+ ['Dype E · bånd 0–5','Naturtonene nederst på halsen.',[0],0,5,0,'l',3],
+ ['Dype E · bånd 5–10','Et stykke opp: bånd 5 til 10.',[0],5,10,0,'l',3],
+ ['Dype E · bånd 7–12','Opp mot oktaven på 12. bånd.',[0],7,12,0,'l',3],
+ ['Dype E · hele strengen','Alle naturtonene, bånd 0–12.',[0],0,12,0,'l',3],
+ ['A-strengen · bånd 0–5','Naturtonene nederst på halsen.',[1],0,5,0,'l',3],
+ ['A-strengen · bånd 5–10','Et stykke opp: bånd 5 til 10.',[1],5,10,0,'l',3],
+ ['A-strengen · bånd 7–12','Opp mot oktaven på 12. bånd.',[1],7,12,0,'l',3],
+ ['A-strengen · hele strengen','Alle naturtonene, bånd 0–12.',[1],0,12,0,'l',3],
  ['E og A sammen','Begge ankerstrengene om hverandre.',[0,1],0,12,0,'l',2.5],
- ['Halvtonene','E og A, nå med ♯ og ♭.',[0,1],0,12,1,'l',3],
- ['D og G','Tips: oktaven ligger to strenger opp og to bånd fram.',[2,3],0,12,0,'l',3],
- ['B og lyse e','Den lyse e-strengen er en kopi av den dype.',[4,5],0,12,0,'l',3],
+ ['E og A med halvtoner','Nå med ♯ og ♭.',[0,1],0,12,1,'l',3],
+ ['D-strengen · bånd 0–5','Naturtonene nederst på halsen.',[2],0,5,0,'l',3],
+ ['D-strengen · bånd 5–10','Et stykke opp: bånd 5 til 10.',[2],5,10,0,'l',3],
+ ['D-strengen · bånd 7–12','Opp mot oktaven på 12. bånd.',[2],7,12,0,'l',3],
+ ['D-strengen · hele strengen','Alle naturtonene, bånd 0–12.',[2],0,12,0,'l',3],
+ ['G-strengen · bånd 0–5','Naturtonene nederst på halsen.',[3],0,5,0,'l',3],
+ ['G-strengen · bånd 5–10','Et stykke opp: bånd 5 til 10.',[3],5,10,0,'l',3],
+ ['G-strengen · bånd 7–12','Opp mot oktaven på 12. bånd.',[3],7,12,0,'l',3],
+ ['G-strengen · hele strengen','Alle naturtonene, bånd 0–12.',[3],0,12,0,'l',3],
+ ['D og G sammen','Alle toner. Tips: oktaven ligger to strenger opp og to bånd fram.',[2,3],0,12,1,'l',3],
+ ['B-strengen · bånd 0–5','Naturtonene nederst på halsen.',[4],0,5,0,'l',3],
+ ['B-strengen · bånd 5–10','Et stykke opp: bånd 5 til 10.',[4],5,10,0,'l',3],
+ ['B-strengen · bånd 7–12','Opp mot oktaven på 12. bånd.',[4],7,12,0,'l',3],
+ ['B-strengen · hele strengen','Alle naturtonene, bånd 0–12.',[4],0,12,0,'l',3],
+ ['Lyse e','Samme toner som den dype E, bare to oktaver opp.',[5],0,12,0,'l',2.5],
+ ['B og lyse e','Alle toner på de to lyse strengene.',[4,5],0,12,1,'l',3],
  ['Første posisjon','Alle strenger, bånd 0–4, alle toner.',A6,0,4,1,'l',3],
  ['Midt på halsen','Alle strenger, bånd 5–9.',A6,5,9,1,'l',3.5],
  ['Opp mot 12','Alle strenger, bånd 7–12.',A6,7,12,1,'l',3.5],
@@ -509,7 +529,7 @@ function nGo(){if(!N||N.ready||N.cd)return;const me=N,a=ac();N.cd=1;let c=3;
  const step=()=>{if(N!==me||me.dead)return;if(c===0){me.ready=true;me.cd=0;if(me.rush)me.end=performance.now()+me.rush*1000;nRound();requestAnimationFrame(nTick);return}
   $('#ngp').innerHTML=`<div class="cd">${c}</div>`;try{pluck(M,c===1?88:81,a.currentTime+.01,.25)}catch(e){}c--;setTimeout(step,1000)};step()}
 function nStop(){clearTimeout(NT);clearInterval(MT2);if(N){N.dead=true;N=null}}
-function playNotes(list,gap=.9){const a=ac();clr();const out=newBus();const t=a.currentTime+.04;list.forEach((m,j)=>pluck(out,m,t+j*gap,.6));playEnd=t+(list.length-1)*gap+1.3}
+function playNotes(list,gap=.9,dl=.04){const a=ac();clr();const out=newBus();const t=a.currentTime+dl;list.forEach((m,j)=>pluck(out,m,t+j*gap,.6));playEnd=t+(list.length-1)*gap+1.3}
 function nRound(){if(!N)return;if(!N.rush&&N.round>=10)return nEnd();
  const L=N.L,z=zone(L);N.wrong=0;N.marks={};N.done=false;N.ref=null;
  if(N.k==='n'){let pos,zz=z;N.ts=null;N.okm=null;
@@ -522,7 +542,7 @@ function nRound(){if(!N)return;if(!N.rush&&N.round>=10)return nEnd();
   if(L.ref==='r'){for(let t=0;t<60;t++){const r=z[Math.floor(Math.random()*z.length)],c=z.filter(p=>mid(p)!==mid(r)&&Math.abs(mid(p)-mid(r))<=L.iv);if(!c.length)continue;N.ref=r;tg=c[Math.floor(Math.random()*c.length)];if(mid(tg)!==N.prev||t>50)break}}
   else{do tg=z[Math.floor(Math.random()*z.length)];while(mid(tg)===N.prev&&z.length>2);if(refNow){let r;do r=z[Math.floor(Math.random()*z.length)];while(mid(r)===mid(tg));N.ref=r}}
   N.tm=mid(tg);N.prev=N.tm;N.fl=false;drawPrompt();
-  if(N.ref){playNotes([mid(N.ref),N.tm]);N.t0=performance.now()+900}else{playNotes([N.tm]);N.t0=performance.now()}}
+  if(N.ref){playNotes([mid(N.ref),N.tm],.9,.22);N.t0=performance.now()+1080}else{playNotes([N.tm],.9,.22);N.t0=performance.now()+180}}
  $('#ngfb').textContent='';renderNB();renderND()}
 function staffSvg(m,fl){const w=m+12,pc=w%12,oct=Math.floor(w/12)-1,n=(fl?NFL:NSH)[pc],st=oct*7+'CDEFGAB'.indexOf(n[0]),g=10,B=118,y=B-(st-30)*g/2;
  let h='';for(let i=0;i<5;i++)h+=`<line x1="20" x2="300" y1="${B-i*g}" y2="${B-i*g}" stroke="currentColor" stroke-width="1.6"/>`;
@@ -555,7 +575,7 @@ function nTick(){if(!N||N.dead)return;const now=performance.now();
  else{$('#ngclk').className='clk';if(!N.done)$('#ngclk').textContent=fmt(Math.max(0,(now-N.t0)/1000))+' s'}
  requestAnimationFrame(nTick)}
 function nTap(s,f){if(!N||!N.ready)return;if(N.done){clearTimeout(NT);return nRound()}const m=TU[s]+f;
- if(N.k==='t'||S.set.tap){const a=ac();pluck(M,m,a.currentTime+.01,.55);playEnd=a.currentTime+1}
+ if(N.k==='t'||S.set.tap){const a=ac();pluck(bus||newBus(),m,a.currentTime+.01,.55);playEnd=a.currentTime+1}
  nAnswer(m,[s,f])}
 function nAnswer(m,pos){if(!N||N.done)return;const L=N.L;
  if(N.k==='n'&&L.m==='a'){if(!pos)return;const k=pos.join();if(N.need.includes(k)){if(!N.found.includes(k)){N.found.push(k);N.marks[k]='g'}if(N.found.length===N.need.length)return nOk()}else{N.wrong++;N.marks[k]='r';sfx('bad');streak(false)}drawPrompt();$('#ngp p').textContent=`Finn alle ${nm(N.pc,N.fl)}-er · ${N.need.length-N.found.length} igjen`;return renderNB()}
@@ -573,10 +593,10 @@ function nOk(){N.done=true;const dt=Math.max(0,(performance.now()-N.t0)/1000),L=
 function nLog(dt){const L=N.L,ok=!N.wrong,xp=ok?(dt<=L.t?3:2):1;N.xp+=xp;
  if(N.k==='t')return TK.ans(`ft:L${L.i}`,`Finn tonen: ${L.n}`,ok,dt,xp,L.t);
  const s=N.ts!=null?N.ts:L.str.length===1?L.str[0]:null;
- if(L.m==='l'&&s!=null){const f=N.tm-TU[s],z=f<=4?0:f<=8?1:2;return TK.ans(TK.fnId(s,z),TK.fnLabel(s,z),ok,dt,xp,L.t)}
+ if(L.m==='l'&&s!=null){const f=N.tm-TU[s],z=f<=5?0:f<=9?1:2;return TK.ans(TK.fnId(s,z),TK.fnLabel(s,z),ok,dt,xp,L.t)}
  TK.ans(`fn:L${L.i}`,`Finn noten: ${L.n}`,ok,dt,xp,L.t)}
 function nEnd(){const{k,L}=N,tot=N.res.reduce((a,b)=>a+b,0)/30,avg=N.times.reduce((a,b)=>a+b,0)/N.times.length,st=tot>=.9&&avg<=L.t?3:tot>=.7?2:tot>=.45?1:0;TK.flush();
- if(N.st){const r={acc:tot,xp:N.xp,best:BEST,avg,line:`snitt ${fmt(avg)} s, ${N.res.filter(x=>x===3).length} av ${N.res.length} på første forsøk`};nStop();return TK.stationDone(r)}
+ if(N.st){if(L.i>=0){const p=SS(k)[L.i]||{st:0,best:0,bt:99};SS(k)[L.i]={st:Math.max(p.st,st),best:Math.max(p.best,tot),bt:Math.min(p.bt||99,avg)};save()}const r={acc:tot,xp:N.xp,best:BEST,avg,line:`snitt ${fmt(avg)} s, ${N.res.filter(x=>x===3).length} av ${N.res.length} på første forsøk`};nStop();return TK.stationDone(r)}
  const p=SS(k)[L.i]||{st:0,best:0,bt:99};SS(k)[L.i]={st:Math.max(p.st,st),best:Math.max(p.best,tot),bt:Math.min(p.bt||99,avg)};save();
  const nx=LS(k)[L.i+1],no=nx&&nOpen(k,nx.i);
  const msg=st===3?'Raskt og presist. Videre!':st===2?(avg>L.t?`Bestått. For tre stjerner: snitt under ${fmt(L.t)} s.`:'Bestått – neste nivå er åpent.'):st===1?'Godt på vei. 70 % åpner neste nivå.':'Ta en runde til i ro og mak.';
@@ -594,7 +614,7 @@ function listen2(){if(!N||!N.mic||!MS||!N.ready)return;const g=N.mg;if(AC.curren
  if(mi===g.last)g.cnt++;else{g.last=mi;g.cnt=1}
  if(g.cnt>=3){g.wait=true;g.cnt=0;$('#nghr').textContent='Hørte '+nmo(mi);if(N.done){clearTimeout(NT);return nRound()}nAnswer(mi,null)}}
 function renderList(k){const Ls=LS(k),nx=Ls.find(L=>nOpen(k,L.i)&&nStars(k,L.i)<2)||Ls[Ls.length-1],tot=Object.values(SS(k)).reduce((a,v)=>a+v.st,0);
- const G2=k==='n'?[['Én streng om gangen','Først naturtonene på ankerstrengene, så resten.',0,6],['Posisjoner','Alle strenger innenfor en del av halsen, så hele.',7,11],['Oktaver','Ikke bare riktig tone, men riktig høyde.',12,13],['Notesystem','Gitarnoter klinger en oktav lavere enn de står.',14,15]]:[['Med referanse','Du får en kjent tone å måle fra.',0,5],['Uten fast holdepunkt','Nå må tonen sitte i øret.',6,7]];
+ const G2=k==='n'?[['Ankerstrengene','Dype E og A: noen bånd om gangen, så hele strenger, så begge.',0,9],['D og G','Samme oppskrift på strengene i midten.',10,18],['B og lyse e','B-strengen er den rare. Den lyse e kjenner du allerede.',19,24],['Posisjoner','Alle strenger innenfor en del av halsen, til slutt hele.',25,29],['Oktaver','Ikke bare riktig tone, men riktig høyde.',30,31],['Notesystem','Gitarnoter klinger en oktav lavere enn de står.',32,33]]:[['Med referanse','Du får en kjent tone å måle fra.',0,5],['Uten fast holdepunkt','Nå må tonen sitte i øret.',6,7]];
  $('#cont').innerHTML=`<div class="k">${SS(k)[nx.i]?'Fortsett':'Neste opp'} · Nivå ${nx.i+1}</div><h3>${nx.n}</h3><p class="mut">${nx.ds}</p><div class="bts2"><button class="btn" data-a="ngo" data-k="${k}" data-l="${nx.i}">Spill</button><button class="btn alt" data-a="nrush" data-k="${k}" data-l="${nx.i}">Tidsprøve 60 sek</button></div><div class="sum"><div><b>${tot} / ${Ls.length*3}</b><span class="mut">stjerner</span></div><div><b>${fmt(nx.t)} s</b><span class="mut">mål for tre stjerner</span></div></div>`;
  $('#map').innerHTML=G2.map(([wn,wd,a,b])=>`<div class="wl"><h3>${wn}</h3><p class="mut">${wd}</p></div><div class="lvls">${Ls.slice(a,b+1).map(L=>{const o=nOpen(k,L.i),st=nStars(k,L.i),r=SS(k)[L.i],rb=S.nr[k+L.i];return`<button class="lvl" data-a="ngo" data-k="${k}" data-l="${L.i}" ${o?'':'disabled'}><div class="tp"><span>Nivå ${L.i+1}</span>${o?`<span class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></span>`:'<span>Låst</span>'}</div><h4>${L.n}</h4><p>${L.ds}</p><span class="tm">Mål ${fmt(L.t)} s${r&&r.bt<99?` · beste snitt ${fmt(r.bt)} s`:''}${rb?` · tidsprøve ${rb}`:''}</span></button>`}).join('')}</div>`).join('')}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;
@@ -612,7 +632,8 @@ renderHome();
 addEventListener('hashchange',()=>{const hh=location.hash.slice(1);if(['ff','n','t'].includes(hh)&&hh!==S.tab){S.tab=hh;save();if(!$('#home').hidden)renderHome()}});
 {const ST=TK.station();if(ST&&['ff','fn','ft'].includes(ST.g))TK.gate(ST,()=>{ac();
  if(ST.g==='ff')return start(ST.cfg.lv,ST);
- if(ST.g==='fn'){const c=ST.cfg,L={i:-1,k:'n',n:ST.sub,ds:'',str:[c.s],lo:c.lo,hi:c.hi,acc:c.acc?1:0,m:'l',t:3};nStart('n',-1,0,L,ST)}
+if(ST.g==='fn'&&ST.cfg.lv!=null)nStart('n',ST.cfg.lv,0,null,ST);
+ else if(ST.g==='fn'){const c=ST.cfg,L={i:-1,k:'n',n:ST.sub,ds:'',str:[c.s],lo:c.lo,hi:c.hi,acc:c.acc?1:0,m:'l',t:3};nStart('n',-1,0,L,ST)}
  else nStart('t',ST.cfg.lv,ST.cfg.rush||0,null,ST);
  $('#ngt').textContent=ST.title+' · '+ST.sub;nGo()})}
 window.tk={g:()=>G,n:()=>N,setP,render,st:()=>[STK,BEST]};
