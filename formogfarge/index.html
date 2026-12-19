@@ -21,7 +21,7 @@
    PICTURE: selve gripebrettet, stort og loddrett, med prikker du setter selv
    COLOUR and TYPE: varm off-white og blekk; funksjonsfarger som i Bunnlinja (grunntone rød, ters gul, kvint blå, septim rosa); Schibsted Grotesk
    LAYOUT: mobil først; avspilling øverst, brettet i midten, handling i tommelsonen */
-:root{color-scheme:light dark;--bg:light-dark(#F4F0E7,#141317);--ink:light-dark(#17161A,#F2EEE6);--mut:light-dark(#6E695F,#A39E95);--card:light-dark(#EAE4D7,#211F25);--line:light-dark(#D6CDBC,#3A3640);--wood:light-dark(#E6DCC8,#26232A);--fw:light-dark(#B9AD97,#55505C);--str:light-dark(#5B564E,#BDB6AA)}
+:root{color-scheme:light dark;--inl:light-dark(rgba(23,22,26,.2),rgba(242,238,230,.22));--bg:light-dark(#F4F0E7,#141317);--ink:light-dark(#17161A,#F2EEE6);--mut:light-dark(#6E695F,#A39E95);--card:light-dark(#EAE4D7,#211F25);--line:light-dark(#D6CDBC,#3A3640);--wood:light-dark(#E6DCC8,#26232A);--fw:light-dark(#B9AD97,#55505C);--str:light-dark(#5B564E,#BDB6AA)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -102,7 +102,8 @@ h1,h2,h3,h4{margin:0;line-height:1.05;text-wrap:balance}
 .lpb{display:flex;gap:8px;flex-wrap:wrap}.lpb .pill{background:var(--bg)}
 .board{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s}
 .board.drag .vp{box-shadow:0 0 0 3px var(--ink)}.board.drag .fc{cursor:grabbing}.board.drag .strip{transition:none}
-.fc.cs,.oc.cs{background:color-mix(in srgb,#2E9C5A 16%,transparent)}
+.fc.cs,.oc.cs{background-color:color-mix(in srgb,#2E9C5A 16%,transparent)}
+.ir,.il{background-repeat:no-repeat;background-image:radial-gradient(circle at 100% 50%,var(--inl) 0 7px,transparent 7.5px)}.il{background-image:radial-gradient(circle at 0 50%,var(--inl) 0 7px,transparent 7.5px)}
 .pos{display:flex;align-items:center;justify-content:space-between;max-width:380px;margin:0 auto 4px}
 .pos span{font-weight:600;font-size:15px}
 .pos button{width:52px;height:38px;border-radius:12px;background:var(--card);font-size:22px;font-weight:800}
@@ -172,7 +173,7 @@ h1,h2,h3,h4{margin:0;line-height:1.05;text-wrap:balance}
 .nc{height:var(--h);position:relative;display:grid;place-items:center;border-bottom:3px solid var(--fw)}
 .nc::before{content:"";position:absolute;left:50%;top:0;bottom:-3px;width:var(--w);margin-left:calc(var(--w) / -2);background:var(--str)}
 .nc.op{border-bottom:7px solid var(--ink);background:var(--bg)}.nc.op::before{opacity:.35}.fn.op{background:var(--bg);height:var(--h);border-bottom:7px solid transparent}.nc.top{border-top:3px solid var(--fw)}
-.nc.off{opacity:.28;cursor:default}
+.nc.off{cursor:default;background-color:color-mix(in srgb,var(--bg) 55%,transparent)}.nc.off::before{opacity:.3}
 .nc .dot{width:min(36px,calc(var(--h) - 8px));height:min(36px,calc(var(--h) - 8px));font-size:12px;animation:none}
 .dot.ok{background:#2E9C5A;color:#fff}.dot.no{background:#E4432D;color:#fff}
 .dot.gh{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2.5px #2E9C5A}
@@ -344,10 +345,11 @@ function endLevel(){clr();micOff(true);const L=G.L,tot=G.res.reduce((a,b)=>a+b,0
 
 /* gripebrett: bygges én gang, oppdateres på stedet (så et langt trykk ikke mister fingeren) */
 const WD=[3.4,3,2.6,2.2,1.6,1.2];
-const NF=16;
+const NF=16,INL={3:1,5:1,7:1,9:1,12:2,15:1,17:1};
+function inl(s,f){const k=INL[f];if(!k)return'';if(k===1)return s===2?' ir':s===3?' il':'';return s===1||s===3?' ir':s===2||s===4?' il':''}
 function board(F,showT){const bd=$('#board'),cur=G.mic?G.mic.s:-1;
  if(!bd.children.length){let h='<div class="orow"><div class="ol">0</div>';for(let st=0;st<6;st++)h+=`<button class="oc" data-st="${st}" data-fr="0" aria-label="${SN[st]}-streng løs eller dempet"></button>`;h+='</div><div class="vp" id="vp"><div class="strip" id="strip">';
-  for(let fr=1;fr<=NF;fr++){h+=`<div class="fn${[3,5,7,9,12,15].includes(fr)?' in':''}">${fr}</div>`;for(let st=0;st<6;st++)h+=`<button class="fc${fr===1?' nut':''}" style="--w:${WD[st]}px" data-st="${st}" data-fr="${fr}" aria-label="${SN[st]}-streng, bånd ${fr}"></button>`}
+  for(let fr=1;fr<=NF;fr++){h+=`<div class="fn${[3,5,7,9,12,15].includes(fr)?' in':''}">${fr}</div>`;for(let st=0;st<6;st++)h+=`<button class="fc${fr===1?' nut':''}${inl(st,fr)}" style="--w:${WD[st]}px" data-st="${st}" data-fr="${fr}" aria-label="${SN[st]}-streng, bånd ${fr}"></button>`}
   bd.innerHTML=h+'</div></div>'}
  bd.querySelectorAll('.oc').forEach(b=>{const st=+b.dataset.st,f=F[st];let c='';
   if(f===0){const cls=showT?'o fn2':`o ${G.mk[st]||''}`,sty=showT?` style="${tsty(((TU[st]-G.t.rt)%12+12)%12)}"`:'';c=`<span class="${cls}"${sty}>${showT?lab(G.t,TU[st]):st===G.lock?'B':''}</span>`}
@@ -567,7 +569,7 @@ function renderNB(){const L=N.L,rows=[];for(let f=L.lo;f<=L.hi;f++)rows.push(f);
    if(mk==='g')c=`<span class="dot ok">${nm(m%12,N.fl)}</span>`;else if(mk==='r')c=`<span class="dot no">${N.k==='t'||S.set.tap?nm(m%12):''}</span>`;
    else if(act&&showAll(s,f))c=`<span class="dot gh">${nm(m%12,N.fl)}</span>`;
    else if(N.ref&&N.ref[0]===s&&N.ref[1]===f)c=`<span class="dot ref">ref</span>`;
-   h+=`<button class="nc${f===0?' op':''}${f===L.lo&&f>0?' top':''}${act?'':' off'}" style="--w:${WD[s]}px;--h:${H}px" data-ns="${s}" data-nf="${f}" ${act?'':'disabled'} aria-label="${SN[s]}-streng, bånd ${f}">${c}</button>`}});
+   h+=`<button class="nc${f===0?' op':''}${f===L.lo&&f>0?' top':''}${act?'':' off'}${inl(s,f)}" style="--w:${WD[s]}px;--h:${H}px" data-ns="${s}" data-nf="${f}" ${act?'':'disabled'} aria-label="${SN[s]}-streng, bånd ${f}">${c}</button>`}});
  $('#nb').innerHTML=h}
 function renderND(){if(N.rush){$('#ngd').innerHTML=`<b>${N.score}</b>`;return}$('#ngd').innerHTML=Array.from({length:10},(_,j)=>{const r=N.res[j];return`<i class="${r==null?'':r>=3?'f':r>=1?'h':'m'}"></i>`}).join('')}
 function nTick(){if(!N||N.dead)return;const now=performance.now();
