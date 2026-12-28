@@ -27,7 +27,7 @@ const readJ = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } c
 const day = (d = today()) => D.days[d] || (D.days[d] = { xp: 0, sec: 0, done: 0, okt: 0, it: {}, s0: {} });
 
 /* ---------- øvingspunkter ---------- */
-const GAME = { bl: 'Bunnlinja', fn: 'Finn noten', ff: 'Form & Farge', ft: 'Finn tonen', iv: 'Intervaller', kf: 'Klangfarge' };
+const GAME = { bl: 'Bunnlinja', fn: 'Finn noten', ff: 'Form & Farge', ft: 'Finn tonen', iv: 'Intervaller', kf: 'Klangfarge', kp: 'Klangfarge piano' };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function strength(it) {
   if (!it || !it.n) return 0;
@@ -118,6 +118,7 @@ const FT = ['Naboer','Én streng','To strenger','Første posisjon','Midt på hal
 const UP = [1,2,3,4,5,6,7,8,9,10,11,12];
 const IVL = [['Sekunder og terser',[1,2,3,4]],['Kvart, kvint og oktav',[5,7,12]],['Alt på én streng',UP],['Kvart og kvint',[5,7]],['Terser',[3,4,5,7]],['Sekster og tritonus',[3,4,6,8,9]],['Alt på neste streng',[2,3,4,5,6,7,8,9]],['Septimer og oktav',[10,11,12]],['Alt to strenger opp',[7,8,9,10,11,12]],['Gjennom warpen',[3,4,5,7]],['Warp eller ikke',[3,4,5,7,9]],['Oktaver over warpen',[10,11,12]],['Hele toppen',[2,3,4,5,7,8,9,10,11,12]],['Første posisjon',UP],['Midt på halsen',UP],['Hele halsen',UP],['Nedover',[3,4,5,7,12]],['Opp og ned',UP],['Hør og finn: nær',[3,4,5,7,12]],['Hør og finn: hele halsen',UP]];
 const KFL = [['Lys eller mørk',['maj','min']],['Dur eller moll overalt',['maj','min']],['Fire treklanger',['maj','min','dim','aug']],['Svevende',['sus2','sus4','maj']],['Maj7 eller 7',['maj7','dom7']],['Tre sjuere',['maj7','dom7','m7']],['Mørke sjuere',['m7','m7b5','dim7']],['Alle sjuere',['maj7','dom7','m7','m7b5']],['Lyse farger',['six','maj7','add9','maj9']],['Mollfarger',['min','m7','m6','m9']],['Dominantfarger',['dom7','nine','thirteen','s9']],['Fri blanding',[]]];
+const KPLN = [['Lys eller mørk',['maj','min']],['Fire treklanger',['maj','min','dim','aug']],['Svevende',['sus2','sus4','maj']],['Spredte treklanger',['maj','min','dim','aug']],['Maj7 eller 7',['maj7','dom7']],['Tre sjuere',['maj7','dom7','m7']],['Skallgrep',['maj7','dom7','m7','six']],['Mørke sjuere',['m7','m7b5','dim7']],['Lyse farger',['six','maj7','add9','maj9']],['Mollfarger',['min','m7','m6','m9']],['Rotløse grep',['maj9','nine','m9','thirteen']],['Dominantfarger',['dom7','nine','thirteen','s9']],['Fri blanding',[]]];
 const STR = ['den dype E-strengen', 'A-strengen', 'D-strengen', 'G-strengen', 'B-strengen', 'den lyse e-strengen'];
 const STS = ['Dype E', 'A', 'D', 'G', 'B', 'Lyse e'];
 const ZN = [[0, 5], [5, 10], [7, 12]];
@@ -178,25 +179,25 @@ function planIV() {
   }
   return { lv: U, tag: stars(o, U) >= 2 ? 'Repetisjon' : o[U] ? 'Fortsett' : 'Ny', sub: IVL[U][0], why: o[U] ? 'Nivået du er på nå i Intervaller.' : 'Neste nivå: nye former på brettet.' };
 }
-function planKF() {
-  const S = readJ('formogfarge.v1'), o = S.kl || {}, open = S.set && S.set.open, F = frontier(o, KFL.length, open), U = nextUp(o, KFL.length, open);
-  const weak = itemsOf('kf').find(x => x.s < 0.7 || (stars(o, U) >= 2 && isDue(x.it)));
+function planKF(m) {
+  const P = m === 'p', LL = P ? KPLN : KFL, S = readJ('formogfarge.v1'), o = (P ? S.kp : S.kl) || {}, open = S.set && S.set.open, F = frontier(o, LL.length, open), U = nextUp(o, LL.length, open);
+  const weak = itemsOf(P ? 'kp' : 'kf').find(x => x.s < 0.7 || (stars(o, U) >= 2 && isDue(x.it)));
   if (weak) {
     const q = weak.id.split(':')[1]; let j = -1;
-    for (let i = 0; i <= F; i++) if (KFL[i][1].includes(q) && unlocked(o, i, open)) j = i;
-    if (j >= 0) return { lv: j, tag: weak.s < 0.7 ? 'Svak' : 'Repetisjon', sub: KFL[j][0], why: weak.s < 0.7 ? `${weak.it.l} er svakest akkurat nå (${pct(weak.s)}).` : `${weak.it.l} er klar for repetisjon.` };
+    for (let i = 0; i <= F; i++) if (LL[i][1].includes(q) && unlocked(o, i, open)) j = i;
+    if (j >= 0) return { lv: j, m, tag: weak.s < 0.7 ? 'Svak' : 'Repetisjon', sub: LL[j][0], why: weak.s < 0.7 ? `${weak.it.l} er svakest akkurat nå (${pct(weak.s)}).` : `${weak.it.l} er klar for repetisjon.` };
   }
-  return { lv: U, tag: stars(o, U) >= 2 ? 'Repetisjon' : o[U] ? 'Fortsett' : 'Ny', sub: KFL[U][0], why: o[U] ? 'Nivået du er på nå i Klangfarge.' : 'Neste nivå: nye akkordfarger.' };
+  return { lv: U, m, tag: stars(o, U) >= 2 ? 'Repetisjon' : o[U] ? 'Fortsett' : 'Ny', sub: LL[U][0], why: o[U] ? `Nivået du er på nå i Klangfarge${P ? ' (piano)' : ''}.` : 'Neste nivå: nye akkordfarger.' };
 }
 function makePlan() {
-  const iv = planIV(), fn = planFN(), bl = planBL(), ff = planFF(), ft = planFT(), kf = planKF(), odd = Math.round(pd(today()) / 864e5) % 2;
+  const iv = planIV(), fn = planFN(), bl = planBL(), ff = planFF(), ft = planFT(), rot = Math.round(pd(today()) / 864e5) % 3, kf = planKF(rot === 2 ? 'p' : 'g');
   const st = [
     { g: 'fn', c: '#F1BF1C', fg: '#17161A', title: 'Finn noten', sub: fn.sub, tag: fn.tag, why: fn.why, url: 'formogfarge/', cfg: fn.lv != null ? { lv: fn.lv } : { s: fn.s, lo: fn.lo, hi: fn.hi, acc: fn.acc }, what: fn.lv != null ? `«${NLN[fn.lv]}». Ti noter, så fort du kan.` : `${STR[fn.s][0].toUpperCase() + STR[fn.s].slice(1)}, bånd ${fn.lo}–${fn.hi}. Ti noter, så fort du kan.` },
     { g: 'iv', c: '#7A4FCF', fg: '#fff', title: 'Intervaller', sub: iv.sub, tag: iv.tag, why: iv.why, url: 'formogfarge/', cfg: { lv: iv.lv, n: 6 }, what: `«${IVL[iv.lv][0]}». Seks intervaller fra R.` },
     { g: 'bl', c: '#E4432D', fg: '#fff', title: 'Bunnlinja', sub: bl.sub, tag: bl.tag, why: bl.why, url: 'bunnlinja/', cfg: { lv: bl.lv, n: 5 }, what: `«${BL[bl.lv][2]}». Fem progresjoner. Hør bassen.` },
     { g: 'ff', c: '#2D5AD6', fg: '#fff', title: 'Form & Farge', sub: ff.sub, tag: ff.tag, why: ff.why, url: 'formogfarge/', cfg: { lv: ff.lv, n: 4 }, what: `«${FF[ff.lv]}». Fire akkorder. Bygg grepet.` },
-    odd ? { g: 'ft', c: '#2E9C5A', fg: '#fff', title: 'Finn tonen', sub: ft.sub, tag: ft.tag, why: ft.why, url: 'formogfarge/', cfg: { lv: ft.lv, rush: 60 }, what: `«${FT[ft.lv]}». 60 sekunder. Så mange du rekker.` }
-      : { g: 'kf', c: '#DB5A9C', fg: '#fff', title: 'Klangfarge', sub: kf.sub, tag: kf.tag === 'Ny' || kf.tag === 'Svak' ? kf.tag : 'Avslutning', why: kf.why, url: 'formogfarge/', cfg: { lv: kf.lv, n: 8 }, what: `«${KFL[kf.lv][0]}». Åtte akkorder. Sveip mot fargen.` }
+    rot === 0 ? { g: 'ft', c: '#2E9C5A', fg: '#fff', title: 'Finn tonen', sub: ft.sub, tag: ft.tag, why: ft.why, url: 'formogfarge/', cfg: { lv: ft.lv, rush: 60 }, what: `«${FT[ft.lv]}». 60 sekunder. Så mange du rekker.` }
+      : { g: 'kf', c: '#DB5A9C', fg: '#fff', title: kf.m === 'p' ? 'Klangfarge · piano' : 'Klangfarge', sub: kf.sub, tag: kf.tag === 'Ny' || kf.tag === 'Svak' ? kf.tag : 'Avslutning', why: kf.why, url: 'formogfarge/', cfg: { lv: kf.lv, n: 8, m: kf.m }, what: `«${(kf.m === 'p' ? KPLN : KFL)[kf.lv][0]}». Åtte akkorder på ${kf.m === 'p' ? 'piano' : 'gitar'}. Sveip mot fargen.` }
   ];
   D.okt = { d: today(), st, i: 0, res: [], done: 0 };
   save(); return D.okt;

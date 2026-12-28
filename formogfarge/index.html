@@ -230,6 +230,8 @@ h1,h2,h3,h4{margin:0;line-height:1.05;text-wrap:balance}
 .ksw b{font-size:16px;line-height:1.1}.ksw span{font-size:12px;font-weight:700;color:var(--mut)}
 .ksw.m{background:var(--kc);color:var(--kt)}.ksw.m span{color:inherit;opacity:.85}
 .ksw.lo{background:none;box-shadow:inset 0 0 0 2px var(--line)}
+.kcard .kbx{width:100%;max-width:236px;height:auto;margin-top:12px}
+.kmsw{display:inline-flex;background:var(--bg);border-radius:999px;padding:3px;gap:3px;margin:0 0 12px;box-shadow:inset 0 0 0 1.5px var(--line)}.kmsw button{min-height:38px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px}.kmsw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <div class="bar"><button class="ico" id="kback" aria-label="Tilbake"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="kt"></h2><span class="stk" hidden></span><div id="kd" class="dots"></div></div>
 <div class="kr"><span class="clk" id="kclk">0,0 s</span><span id="kfb"></span><span id="kn" class="mut"></span></div>
@@ -304,7 +306,7 @@ const KEY='formogfarge.v1';
 const fresh=()=>({v:1,lv:{},solved:0,nl:{},tl:{},il:{},kl:{},nr:{},tab:'ff',set:{tap:1,open:0,h:0,fx:1}});
 let S=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)S=Object.assign(fresh(),s);S.set=Object.assign(fresh().set,S.set)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-{const hh=location.hash.slice(1);if(['ff','n','t','i','k'].includes(hh))S.tab=hh}
+{const hh=location.hash.slice(1);if(hh==='kp'){S.tab='k';S.km='p'}else if(hh==='k'){S.tab='k';S.km='g'}else if(['ff','n','t','i'].includes(hh))S.tab=hh}
 if(!S.nlv){const MP=[0,3,7,8,9,18,24,25,26,27,28,29,30,31,32,33],o={},r={};Object.entries(S.nl||{}).forEach(([i,v])=>{if(MP[i]!=null)o[MP[i]]=v});Object.entries(S.nr||{}).forEach(([k,v])=>{if(k[0]==='n'){const j=MP[+k.slice(1)];if(j!=null)r['n'+j]=v}else r[k]=v});S.nl=o;S.nr=r;S.nlv=2;save()}
 const stars=i=>(S.lv[i]&&S.lv[i].st)||0;
 const open=i=>i===0||S.set.open||stars(i-1)>=2||!!S.lv[i];
@@ -754,14 +756,68 @@ const KL=[
  {n:'Fri blanding',ds:'Fire tilfeldige farger hver runde.',q:'mix'}];
 const KB=[['l','#2D5AD6','#fff'],['r','#F1BF1C','#17161A'],['u','#E4432D','#fff'],['d','#2E9C5A','#fff']];
 let K=null,KR=0;
-const kStars=i=>(S.kl&&S.kl[i]&&S.kl[i].st)||0,kOpen=i=>i===0||S.set.open||kStars(i-1)>=2||!!(S.kl&&S.kl[i]);
+/* piano: additiv syntese (to strenger per tone, litt inharmonisitet, hammer, to-trinns utklang) */
+const pcache={};
+function pnote(m){if(pcache[m])return pcache[m];const sr=AC.sampleRate,f=hz(m),dur=m<48?3.6:m<72?3:2.3,len=Math.floor(sr*dur),b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);
+ const Bi=.00035*Math.pow(2,(m-60)/24),np=Math.max(3,Math.min(14,Math.floor(4500/f))),tb=(m<48?2.6:m<72?1.7:1.05);
+ for(let n=1;n<=np;n++){const fn=n*f*Math.sqrt(1+Bi*n*n);if(fn>sr/2.3)break;const a=Math.pow(n,-1.3)*(1+.25*Math.sin(n*2.1)),tau=tb/(1+.4*(n-1)),w=2*Math.PI*fn/sr,w2=w*(1+.0006),p1=Math.random()*6.3,p2=Math.random()*6.3,k=Math.exp(-1/(sr*tau)),c1=2*Math.cos(w),c2=2*Math.cos(w2);
+  let e=a,y1=Math.sin(p1),y0=Math.sin(p1-w),z1=.7*Math.sin(p2),z0=.7*Math.sin(p2-w2);
+  for(let i=0;i<len;i++){d[i]+=e*(y1+z1);const y=c1*y1-y0,z=c2*z1-z0;y0=y1;y1=y;z0=z1;z1=z;e*=k;if(e<1e-4*a)break}}
+ const at=Math.floor(sr*.003),fs=Math.floor(sr*.25);let pk=0;
+ for(let i=0;i<len;i++){d[i]*=(i<at?i/at:1)*(.5+.5*Math.exp(-i/fs));pk=Math.max(pk,Math.abs(d[i]))}
+ for(let i=0;i<Math.min(len,500);i++)d[i]+=(Math.random()*2-1)*.06*pk*Math.exp(-i/90);
+ const fo=Math.floor(sr*.12);for(let i=0;i<len;i++)d[i]=d[i]/(pk||1)*(i>len-fo?(len-i)/fo:1);
+ return pcache[m]=b}
+function pPlay(ms,arp){const a=ac();clr();const out=newBus(),t=a.currentTime+.05,s=[...ms].sort((x,y)=>x-y);s.forEach(pnote);
+ s.forEach((m,j)=>{const src=a.createBufferSource(),g=a.createGain();src.buffer=pnote(m);g.gain.value=(arp?.5:.4)*(1-.03*j)*(.92+Math.random()*.16)*(m<48?1.15:1);src.connect(g);g.connect(out);src.start(t+(arp?j*.32:Math.random()*.012))})}
+const KPS={maj:[0,4,7],min:[0,3,7],dim:[0,3,6],aug:[0,4,8],sus2:[0,2,7],sus4:[0,5,7],maj7:[0,4,7,11],dom7:[0,4,7,10],m7:[0,3,7,10],m7b5:[0,3,6,10],dim7:[0,3,6,9],six:[0,4,7,9],m6:[0,3,7,9],add9:[0,4,7,14],maj9:[0,4,7,11,14],nine:[0,4,7,10,14],m9:[0,3,7,10,14],thirteen:[0,4,10,21],s9:[0,4,10,15]};
+const SPR={add9:[0,7,16,26],maj9:[0,11,16,19,26],nine:[0,10,16,19,26],m9:[0,10,15,19,26],thirteen:[0,10,16,21],s9:[0,10,16,27]};
+const RLV={maj9:[[4,7,11,14],[11,14,16,19]],nine:[[4,7,10,14],[10,14,16,19]],m9:[[3,7,10,14],[10,14,15,19]],thirteen:[[4,9,10,14],[10,14,16,21]],s9:[[4,10,15]]};
+const PT={close:'Tett, grunnstilling',inv:'Omvending',lh:'Grunntone i venstre hånd',open:'Spredt (drop 2)',shell:'Skallgrep',spread:'Spredt grep',rl:'Rotløst grep, bass under'};
+const PTY=q=>['maj','min','dim','aug','sus2','sus4'].includes(q)?['close','inv','lh','open']:['maj7','dom7','m7'].includes(q)?['close','inv','lh','open','shell']:q==='m7b5'?['close','inv','lh','open']:['six','m6'].includes(q)?['close','lh','open','shell']:q==='dim7'?['close','inv','lh','open']:q==='add9'?['lh','spread']:['lh','spread','rl'];
+function up(pcs,min){const o=[];let cur=min;for(const p of pcs){const m=cur+((p-cur)%12+12)%12;o.push(m);cur=m+1}return o}
+function pv(q,ty,r){const st=KPS[q],pc=iv=>iv.map(i=>(r+i)%12),ri=n=>Math.floor(Math.random()*n),srt=a=>a.map(i=>i%12).sort((x,y)=>x-y);
+ if(ty==='close')return up(pc(srt(st)),47+ri(8));
+ if(ty==='inv'){const o=pc(srt(st)),k=1+ri(o.length-1);return up(o.slice(k).concat(o.slice(0,k)),50+ri(7))}
+ if(ty==='lh'){const b=up([r],36)[0];return[b,...up(pc(srt(st.filter(i=>i%12))),57+ri(5))]}
+ if(ty==='open'){let o=srt(st);if(o.length===3)o=o.concat([0]);const cl=up(pc(o),55+ri(6)),x=cl.splice(cl.length-2,1)[0]-12;return[x,...cl].sort((a,b)=>a-b)}
+ if(ty==='shell'){const t=st.find(i=>i===3||i===4),s=st.find(i=>i===9||i===10||i===11),R=up([r],40)[0];return Math.random()<.5?[R,R+t,R+s]:[R,R+s,R+t+12]}
+ if(ty==='spread'){const R=up([r],38)[0];return SPR[q].map(i=>R+i)}
+ if(ty==='rl'){const f=RLV[q][ri(RLV[q].length)],b=up([r],34)[0],v=up([(r+f[0])%12],50)[0]-f[0];return[b,...f.map(i=>v+i)]}
+ return up(pc(srt(st)),48)}
+function pCard(q,L,prev){const all=PTY(q),tys=all.filter(t=>!L.ty||L.ty.includes(t));let tk,r,ms;
+ for(let n=0;n<20;n++){tk=(tys.length?tys:all)[Math.floor(Math.random()*(tys.length||all.length))];r=Math.floor(Math.random()*12);ms=pv(q,tk,r);if(!prev||prev.ms.join()!==ms.join())break}
+ return{q,rt:r,tk,ty:PT[tk],ms}}
+function kbd(ms){const lo=Math.floor(Math.min(...ms)/12)*12,hi=Math.ceil((Math.max(...ms)+1)/12)*12,BK=[1,3,6,8,10],wh=[];for(let m=lo;m<hi;m++)if(!BK.includes(m%12))wh.push(m);
+ const ww=Math.min(16,228/wh.length),H=70;let g='',b='';
+ wh.forEach((m,i)=>{g+=`<rect x="${(i*ww).toFixed(1)}" y="0" width="${(ww-1.2).toFixed(1)}" height="${H}" rx="2" fill="${ms.includes(m)?'#F1BF1C':'#FBF8F2'}"/>`;if(m%12===0)g+=`<text x="${(i*ww+ww/2-.6).toFixed(1)}" y="${H-5}" text-anchor="middle" font-size="7" font-weight="700" fill="#6E695F">C${m/12-1}</text>`});
+ for(let m=lo;m<hi;m++)if(BK.includes(m%12)){const i=wh.findIndex(w=>w>m),x=i*ww-ww*.32;b+=`<rect x="${x.toFixed(1)}" y="0" width="${(ww*.62).toFixed(1)}" height="${H*.6}" rx="1.5" fill="${ms.includes(m)?'#F1BF1C':'#17161A'}" stroke="#17161A" stroke-width=".8"/>`}
+ const nn=[...ms].sort((a,b)=>a-b).map(m=>nm(m%12,[3,8,10].includes(m%12)));
+ return`<svg class="kbx" viewBox="-1 -1 ${(wh.length*ww+1).toFixed(1)} ${H+2}" role="img" aria-label="Tangentene: ${nn.join(', ')}">${g}${b}</svg><div class="ty" style="margin-top:6px">${nn.join(' · ')}</div>`}
+const KPL=[
+ {n:'Lys eller mørk',ds:'Dur eller moll, tett og i omvendinger.',q:['maj','min'],ty:['close','inv']},
+ {n:'Fire treklanger',ds:'Dur, moll, forminsket og forstørret.',q:['maj','min','dim','aug'],ty:['close','inv','lh']},
+ {n:'Svevende',ds:'Sus2 og sus4 mot dur.',q:['sus2','sus4','maj']},
+ {n:'Spredte treklanger',ds:'Grunntone i venstre hånd og spredte grep.',q:['maj','min','dim','aug'],ty:['lh','open']},
+ {n:'Maj7 eller 7',ds:'Drømmende eller bluesete?',q:['maj7','dom7']},
+ {n:'Tre sjuere',ds:'Maj7, 7 og m7: tett, spredt og med grunntone i venstre hånd.',q:['maj7','dom7','m7']},
+ {n:'Skallgrep',ds:'Bare grunntone, ters og septim: jazzpianistens venstre hånd.',q:['maj7','dom7','m7','six'],ty:['shell']},
+ {n:'Mørke sjuere',ds:'m7, m7♭5 og dim7.',q:['m7','m7b5','dim7']},
+ {n:'Lyse farger',ds:'6, maj7, add9 og maj9.',q:['six','maj7','add9','maj9']},
+ {n:'Mollfarger',ds:'m, m7, m6 og m9.',q:['min','m7','m6','m9']},
+ {n:'Rotløse grep',ds:'Bill Evans-grep: bassen tar grunntonen, hendene tar fargene.',q:['maj9','nine','m9','thirteen'],ty:['rl']},
+ {n:'Dominantfarger',ds:'7, 9, 13 og 7♯9.',q:['dom7','nine','thirteen','s9']},
+ {n:'Fri blanding',ds:'Fire tilfeldige farger hver runde.',q:'mix'}];
+const KM=()=>K?K.m:(S.km||'g'),KLs=m=>m==='p'?KPL:KL,KSt=m=>m==='p'?(S.kp||(S.kp={})):(S.kl||(S.kl={})),kId=q=>`${K.m==='p'?'kp':'kf'}:${q}`,kLb=q=>`Klangfarge${K.m==='p'?' piano':''}: ${KQ[q][0]}`;
+
+const kStars=(i,m=KM())=>(KSt(m)[i]&&KSt(m)[i].st)||0,kOpen=(i,m=KM())=>i===0||S.set.open||kStars(i-1,m)>=2||!!KSt(m)[i];
 const kName=(rt,q)=>nm(rt,[3,8,10].includes(rt))+KQ[q][1];
 function kCard(q,L,prev){const pool=KV.filter(v=>v[0]===q&&(!L.ty||L.ty.includes(v[4])));let v,f,rt;
  for(let n=0;n<24;n++){v=pool[Math.floor(Math.random()*pool.length)];let k=0;
   if(v[3]){const fr=v[1].filter(x=>x>0),lo=Math.min(...fr),hi=Math.max(...fr),a=1-lo,b=12-hi;k=a+Math.floor(Math.random()*(b-a+1))}
   f=v[1].map(x=>x<0?-1:x+k);rt=((v[2]+k)%12+12)%12;if(!prev||prev.f.join()!==f.join())break}
  return{q,f,rt,ty:v[4],ms:fs2n(f)}}
-function kAlt(q){const c=K.cur,lowS=c.f.findIndex(x=>x>=0);let pool=KV.filter(v=>v[0]===q&&v[3]);
+function kAlt(q){if(K.m==='p')return pv(q,PTY(q).includes(K.cur.tk)?K.cur.tk:PTY(q)[0],K.cur.rt);const c=K.cur,lowS=c.f.findIndex(x=>x>=0);let pool=KV.filter(v=>v[0]===q&&v[3]);
  pool.sort((a,b)=>(b[4]===c.ty)-(a[4]===c.ty)||(b[1].findIndex(x=>x>=0)===lowS)-(a[1].findIndex(x=>x>=0)===lowS));
  const cf=c.f.filter(x=>x>0),cm=cf.length?Math.min(...cf):1;
  for(const v of pool){const fr=v[1].filter(x=>x>0),lo=Math.min(...fr),hi=Math.max(...fr);let best=null;
@@ -774,46 +830,46 @@ function cbox(f){const fr=f.filter(x=>x>0),hi=fr.length?Math.max(...fr):0,lo=fr.
  f.forEach((x,s)=>{const cx=14+s*18;if(x<0)g+=`<text x="${cx}" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">×</text>`;else if(x===0)g+=`<circle cx="${cx}" cy="11" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/>`;else g+=`<circle cx="${cx}" cy="${24+(x-st+.5)*24}" r="7.5" fill="currentColor"/>`});
  if(st>1)g+=`<text x="110" y="${24+.5*24+5}" font-size="13" font-weight="800" fill="currentColor">${st}</text>`;
  return`<svg class="cbx" viewBox="0 0 124 150" role="img" aria-label="Grepdiagram">${g}</svg>`}
-function kStart(i,st){nStop();kStop();const L=KL[i],qs=L.q==='mix'?shuf(Object.keys(KQ)).slice(0,4):L.q.slice(),n=st?st.cfg.n:12,deck=[];
+function kStart(i,st,m){nStop();kStop();m=m||S.km||'g';const L=KLs(m)[i],qs=L.q==='mix'?shuf(Object.keys(KQ)).slice(0,4):L.q.slice(),n=st?st.cfg.n:12,deck=[];
  while(deck.length<n)deck.push(...shuf(qs.slice()));deck.length=n;
- K={L,i,qs,deck,round:0,res:[],times:[],xp:0,st:st||null,cur:null,ans:false,wrong:0};resetStreak();
- show('kf');$('#kt').textContent=st?st.title+' · '+st.sub:`Nivå ${i+1} · ${L.n}`;
+ K={L,i,m,qs,deck,round:0,res:[],times:[],xp:0,st:st||null,cur:null,ans:false,wrong:0};resetStreak();
+ show('kf');$('#kt').textContent=st?st.title+' · '+st.sub:`${m==='p'?'Piano · ':''}Nivå ${i+1} · ${L.n}`;
  ['l','r','u','d'].forEach((p,j)=>{const b=$('#kb-'+p);if(j<qs.length){b.hidden=false;b.textContent=KQ[qs[j]][0];b.style.setProperty('--kc',KB[j][1]);b.style.setProperty('--kt',KB[j][2]);b.setAttribute('aria-label',`Svar: ${KQ[qs[j]][0]}`)}else b.hidden=true});
  kNext();KR=requestAnimationFrame(kTick)}
 function kStop(){cancelAnimationFrame(KR);if(K)clearTimeout(K.to)}
 function kTick(){if(!K)return;if(!K.ans&&K.t0)$('#kclk').textContent=fmt((performance.now()-K.t0)/1000)+' s';KR=requestAnimationFrame(kTick)}
 function kDots(){$('#kd').innerHTML=K.deck.map((_,j)=>{const r=K.res[j];return`<i class="${r==null?'':r>=2?'f':r===1?'h':'m'}"></i>`}).join('');$('#kn').textContent=`${Math.min(K.round+1,K.deck.length)}/${K.deck.length}`}
-function kNext(){if(!K)return;if(K.round>=K.deck.length)return kEnd();K.cur=kCard(K.deck[K.round],K.L,K.cur);K.ans=false;K.wrong=0;
+function kNext(){if(!K)return;if(K.round>=K.deck.length)return kEnd();K.cur=(K.m==='p'?pCard:kCard)(K.deck[K.round],K.L,K.cur);K.ans=false;K.wrong=0;
  $('#knext').hidden=true;$('#karp').hidden=false;$('#kcmp').innerHTML='';$('#kfb').textContent='';kDots();
  const c=$('#kcard');c.className='kcard';void c.offsetWidth;c.className='kcard in';c.style.transform='';
  c.innerHTML=`<div><div class="pl"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></div><p class="hint">Trykk for å høre igjen.<br>Sveip mot fargen.</p></div>`;
  kPlay();K.t0=performance.now()}
-function kPlay(arp){if(!K)return;strum(K.cur.ms,arp);const c=$('#kcard');c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
+function kPlay(arp){if(!K)return;if(K.m==='p')pPlay(K.cur.ms,arp);else strum(K.cur.ms,arp);const c=$('#kcard');c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
 function kReveal(cls){const c=$('#kcard'),q=K.cur.q;c.className='kcard flip '+cls;c.style.transform='';
- c.innerHTML=`<div><div class="nm">${kName(K.cur.rt,q)}</div><div class="ty">${KQ[q][0]} · ${K.cur.ty}</div>${cbox(K.cur.f)}</div>`}
+ c.innerHTML=`<div><div class="nm">${kName(K.cur.rt,q)}</div><div class="ty">${KQ[q][0]} · ${K.cur.ty}</div>${K.m==='p'?kbd(K.cur.ms):cbox(K.cur.f)}</div>`}
 function kAnswer(j){if(!K||K.ans)return;const pick=K.qs[j];if(!pick)return;const ok=pick===K.cur.q,dt=(performance.now()-K.t0)/1000,c=$('#kcard');
  document.querySelectorAll('.kb').forEach(b=>b.classList.remove('hot'));
  if(ok){K.ans=true;const first=!K.wrong,pts=first?(dt<=5?3:2):1;K.res.push(pts);K.times.push(dt);K.xp+=pts;
-  if(first)TK.ans(`kf:${K.cur.q}`,`Klangfarge: ${KQ[K.cur.q][0]}`,true,dt,pts,5);if(first)streak(true);win();
+  if(first)TK.ans(kId(K.cur.q),kLb(K.cur.q),true,dt,pts,5);if(first)streak(true);win();
   kReveal('ok');$('#kfb').textContent=first?(dt<=5?'Riktig, og raskt!':'Riktig'):'Riktig nå';K.round++;kDots();
   if(!K.wrong){$('#karp').hidden=true;K.to=setTimeout(()=>{if(K&&K.ans)kNext()},1500)}else{$('#knext').hidden=false;$('#karp').hidden=true}
   return}
- K.wrong++;sfx('bad');streak(false);if(K.wrong===1)TK.ans(`kf:${K.cur.q}`,`Klangfarge: ${KQ[K.cur.q][0]}`,false,dt,0,5);
+ K.wrong++;sfx('bad');streak(false);if(K.wrong===1)TK.ans(kId(K.cur.q),kLb(K.cur.q),false,dt,0,5);
  const cmp=`<button class="pill" data-kc="t">Hør kortet</button><button class="pill" data-kc="${pick}">Hør ${KQ[pick][0]}</button>`;
  if(K.wrong>=Math.min(2,K.qs.length-1)){K.ans=true;K.res.push(0);K.times.push(dt);K.round++;kDots();kReveal('no');
   $('#kfb').textContent=`Det var ${KQ[K.cur.q][0]}, ikke ${KQ[pick][0]}.`;$('#kcmp').innerHTML=cmp;$('#karp').hidden=true;$('#knext').hidden=false;return}
  c.style.transform='';c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');
  $('#kfb').textContent=`Ikke ${KQ[pick][0]}. Én sjanse til.`;$('#kcmp').innerHTML=cmp}
 function kEnd(){const L=K.L,n=K.res.length,tot=K.res.reduce((a,b)=>a+b,0)/(3*n),ok=K.res.filter(x=>x>=2).length,avg=K.times.reduce((a,b)=>a+b,0)/Math.max(1,K.times.length),st=tot>=.85&&avg<=5?3:tot>=.65?2:tot>=.4?1:0;TK.flush();kStop();
- S.kl=S.kl||{};const p=S.kl[K.i]||{st:0,best:0};S.kl[K.i]={st:Math.max(p.st,st),best:Math.max(p.best,tot)};save();
+ const SK=KSt(K.m),p=SK[K.i]||{st:0,best:0};SK[K.i]={st:Math.max(p.st,st),best:Math.max(p.best,tot)};save();
  if(K.st){const r={acc:tot,xp:K.xp,best:BEST,line:`${ok} av ${n} riktige på første forsøk`};K=null;return TK.stationDone(r)}
- const i=K.i,nx=KL[i+1],no=nx&&kOpen(i+1),msg=st===3?'Øret ditt ser fargene. Videre!':st===2?'Bestått. Neste nivå er åpent.':st===1?'Godt på vei. Bruk «Hør kortet» og sammenlign når du bommer.':'Ta en runde til, og lytt etter tersen først.';K=null;
- $('#endc').innerHTML=`<p class="mut">Klangfarge · Nivå ${i+1} · ${L.n}</p><div class="big">${ok}<span style="font-size:.35em;letter-spacing:0;margin-left:.2em" class="mut">av ${n}</span></div><div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><p>${msg}</p><p class="mut">snitt ${fmt(avg)} s per akkord</p>${bestLine()}
- <div class="bts">${no?`<button class="btn" data-a="kgo" data-l="${i+1}">Neste nivå</button>`:''}<button class="btn ${no?'alt':''}" data-a="kgo" data-l="${i}">Prøv igjen</button><button class="btn alt" data-a="home">Til start</button></div>`;show('end')}
-function renderKF(){const ni=Math.max(0,KL.findIndex((L,i)=>kOpen(i)&&kStars(i)<2)),i0=ni<0?KL.length-1:ni,nx=KL[i0],tot=Object.values(S.kl||{}).reduce((a,v)=>a+v.st,0),IT=TK.data().it;let mast=0;
- const pal=Object.keys(KQ).map(q=>{const it=IT['kf:'+q],s=it&&it.n?TK.strength(it):null,m=!!(it&&it.n>=8&&s>=.85),[c,tc]=KQC[q];if(m)mast++;return`<div class="ksw ${m?'m':s==null?'lo':''}" style="--kc:${c};--kt:${tc}"><b>${KQ[q][0]}</b><span>${m?'Sitter':s==null?'Ikke hørt':Math.round(s*100)+' %'}</span></div>`}).join('');
- $('#cont').innerHTML=`<div class="k">${S.kl&&S.kl[i0]?'Fortsett':'Neste opp'} · Nivå ${i0+1}</div><h3>${nx.n}</h3><p class="mut">${nx.ds}</p><button class="btn" data-a="kgo" data-l="${i0}">Spill</button><div class="sum"><div><b>${tot} / ${KL.length*3}</b><span class="mut">stjerner</span></div><div><b>${mast} / ${Object.keys(KQ).length}</b><span class="mut">farger som sitter</span></div></div>`;
- $('#map').innerHTML=`<div class="wl"><h3>Fargepaletten</h3><p class="mut">Hver akkordfarge du hører sikkert, fylles inn.</p></div><div class="kpal">${pal}</div><div class="wl"><h3>Nivåer</h3><p class="mut">Akkorden spilles på gitar. Sveip kortet mot riktig farge, eller trykk på fargen.</p></div><div class="lvls">${KL.map((L,i)=>{const o=kOpen(i),st=kStars(i);return`<button class="lvl" data-a="kgo" data-l="${i}" ${o?'':'disabled'}><div class="tp"><span>Nivå ${i+1}</span>${o?`<span class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></span>`:'<span>Låst</span>'}</div><h4>${L.n}</h4><p>${L.ds}</p></button>`}).join('')}</div>`}
+ const i=K.i,km=K.m,nx=KLs(km)[i+1],no=nx&&kOpen(i+1,km),msg=st===3?'Øret ditt ser fargene. Videre!':st===2?'Bestått. Neste nivå er åpent.':st===1?'Godt på vei. Bruk «Hør kortet» og sammenlign når du bommer.':'Ta en runde til, og lytt etter tersen først.';K=null;
+ $('#endc').innerHTML=`<p class="mut">Klangfarge${km==='p'?' · piano':''} · Nivå ${i+1} · ${L.n}</p><div class="big">${ok}<span style="font-size:.35em;letter-spacing:0;margin-left:.2em" class="mut">av ${n}</span></div><div class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><p>${msg}</p><p class="mut">snitt ${fmt(avg)} s per akkord</p>${bestLine()}
+ <div class="bts">${no?`<button class="btn" data-a="kgo" data-m="${km}" data-l="${i+1}">Neste nivå</button>`:''}<button class="btn ${no?'alt':''}" data-a="kgo" data-m="${km}" data-l="${i}">Prøv igjen</button><button class="btn alt" data-a="home">Til start</button></div>`;show('end')}
+function renderKF(){const m=S.km||'g',LL=KLs(m),SK=KSt(m),pre=m==='p'?'kp':'kf';let i0=LL.findIndex((L,i)=>kOpen(i,m)&&kStars(i,m)<2);if(i0<0)i0=LL.length-1;const nx=LL[i0],tot=Object.values(SK).reduce((a,v)=>a+v.st,0),IT=TK.data().it;let mast=0;
+ const pal=Object.keys(KQ).map(q=>{const it=IT[pre+':'+q],s=it&&it.n?TK.strength(it):null,ok=!!(it&&it.n>=8&&s>=.85),[c,tc]=KQC[q];if(ok)mast++;return`<div class="ksw ${ok?'m':s==null?'lo':''}" style="--kc:${c};--kt:${tc}"><b>${KQ[q][0]}</b><span>${ok?'Sitter':s==null?'Ikke hørt':Math.round(s*100)+' %'}</span></div>`}).join('');
+ $('#cont').innerHTML=`<div class="kmsw" role="group" aria-label="Instrument"><button data-a="km" data-m="g" aria-pressed="${m==='g'}">Gitar</button><button data-a="km" data-m="p" aria-pressed="${m==='p'}">Piano</button></div><div class="k">${SK[i0]?'Fortsett':'Neste opp'} · Nivå ${i0+1}</div><h3>${nx.n}</h3><p class="mut">${nx.ds}</p><button class="btn" data-a="kgo" data-m="${m}" data-l="${i0}">Spill</button><div class="sum"><div><b>${tot} / ${LL.length*3}</b><span class="mut">stjerner</span></div><div><b>${mast} / ${Object.keys(KQ).length}</b><span class="mut">farger som sitter</span></div></div>`;
+ $('#map').innerHTML=`<div class="wl"><h3>Fargepaletten${m==='p'?' · piano':''}</h3><p class="mut">Hver akkordfarge du hører sikkert${m==='p'?' på piano':''}, fylles inn.</p></div><div class="kpal">${pal}</div><div class="wl"><h3>Nivåer</h3><p class="mut">${m==='p'?'Akkorden spilles på piano: tette grep, omvendinger, spredte grep, skallgrep og rotløse jazzgrep.':'Akkorden spilles på gitar.'} Sveip kortet mot riktig farge, eller trykk på fargen.</p></div><div class="lvls">${LL.map((L,i)=>{const o=kOpen(i,m),st=kStars(i,m);return`<button class="lvl" data-a="kgo" data-m="${m}" data-l="${i}" ${o?'':'disabled'}><div class="tp"><span>Nivå ${i+1}</span>${o?`<span class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></span>`:'<span>Låst</span>'}</div><h4>${L.n}</h4><p>${L.ds}</p></button>`}).join('')}</div>`}
 /* sveip */
 {const c=$('#kcard');let d=null;const dirOf=(dx,dy)=>Math.max(Math.abs(dx),Math.abs(dy))<44?null:Math.abs(dx)>Math.abs(dy)?(dx<0?0:1):(dy<0?2:3);
  const hot=j=>document.querySelectorAll('.kb').forEach(b=>b.classList.toggle('hot',j!=null&&+b.dataset.kb===j&&!b.hidden));
@@ -826,7 +882,7 @@ function renderKF(){const ni=Math.max(0,KL.findIndex((L,i)=>kOpen(i)&&kStars(i)<
  document.querySelectorAll('.kb').forEach(b=>b.addEventListener('click',()=>kAnswer(+b.dataset.kb)));
  $('#karp').addEventListener('click',()=>kPlay(true));
  $('#knext').addEventListener('click',()=>kNext());
- $('#kcmp').addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b||!K)return;const q=b.dataset.kc;if(q==='t')return kPlay();strum(fs2n(kAlt(q)))});
+ $('#kcmp').addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b||!K)return;const q=b.dataset.kc;if(q==='t')return kPlay();if(K.m==='p')pPlay(kAlt(q));else strum(fs2n(kAlt(q)))});
  $('#kback').addEventListener('click',()=>{const st=K&&K.st;kStop();K=null;if(st)return TK.leave();show('home')});
  addEventListener('keydown',e=>{if(!K||$('#kf').hidden)return;const m={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3}[e.key];if(m!=null&&m<K.qs.length){e.preventDefault();kAnswer(m)}})}
 
@@ -838,7 +894,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.ns!=null)return nTap(+t.dataset.ns,+t.dataset.nf);
  if(a==='tab'){S.tab=t.dataset.k;save();try{history.replaceState(null,'','#'+S.tab)}catch(_){}return renderHome()}
  if(a==='ngo')return nStart(t.dataset.k,+t.dataset.l,0);
- if(a==='kgo'){ac();return kStart(+t.dataset.l)}
+ if(a==='kgo'){ac();return kStart(+t.dataset.l,null,t.dataset.m)}
+ if(a==='km'){S.km=t.dataset.m;save();try{history.replaceState(null,'','#'+(S.km==='p'?'kp':'k'))}catch(_){}return renderHome()}
  if(a==='nrush')return nStart(t.dataset.k,+t.dataset.l,60);
  if(t.id==='nback'){const st=N&&N.st;nStop();if(st)return TK.leave();return show('home')}
  if(t.id==='ngmic')return nMic();
@@ -847,16 +904,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.id==='ngref'&&N&&N.ref)return playNotes([mid(N.ref)])});
 
 renderHome();
-addEventListener('hashchange',()=>{const hh=location.hash.slice(1);if(['ff','n','t','i','k'].includes(hh)&&hh!==S.tab){S.tab=hh;save();if(!$('#home').hidden)renderHome()}});
+addEventListener('hashchange',()=>{let hh=location.hash.slice(1);if(hh==='kp'||hh==='k'){S.km=hh==='kp'?'p':'g';hh='k'}if(['ff','n','t','i','k'].includes(hh)){S.tab=hh;save();if(!$('#home').hidden)renderHome()}});
 {const ST=TK.station();if(ST&&['ff','fn','ft','iv','kf'].includes(ST.g))TK.gate(ST,()=>{ac();
- if(ST.g==='kf')return kStart(ST.cfg.lv,ST);
+ if(ST.g==='kf')return kStart(ST.cfg.lv,ST,ST.cfg.m);
  if(ST.g==='ff')return start(ST.cfg.lv,ST);
 if(ST.g==='fn'&&ST.cfg.lv!=null)nStart('n',ST.cfg.lv,0,null,ST);
  else if(ST.g==='fn'){const c=ST.cfg,L={i:-1,k:'n',n:ST.sub,ds:'',str:[c.s],lo:c.lo,hi:c.hi,acc:c.acc?1:0,m:'l',t:3};nStart('n',-1,0,L,ST)}
  else if(ST.g==='iv')nStart('i',ST.cfg.lv,0,null,ST);
  else nStart('t',ST.cfg.lv,ST.cfg.rush||0,null,ST);
  $('#ngt').textContent=ST.title+' · '+ST.sub;nGo()})}
-window.tk={k:()=>K,kAnswer,vo:()=>VO,tap,g:()=>G,n:()=>N,setP,render,st:()=>[STK,BEST]};
+window.tk={pv,PTY,KPS,KPL,pnote,k:()=>K,kAnswer,vo:()=>VO,tap,g:()=>G,n:()=>N,setP,render,st:()=>[STK,BEST]};
 }
 </script>
 </body>
