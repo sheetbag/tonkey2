@@ -56,7 +56,7 @@ else{
 const sn=TK.streakNow(),res=o.res.filter(Boolean),xp=res.reduce((a,r)=>a+(r.xp||0),0)+20;
 const acc=res.filter(r=>!r.skip&&r.acc!=null),hit=acc.length?Math.round(acc.reduce((a,r)=>a+r.acc,0)/acc.length*100):0;
 const best=Math.max(0,...res.map(r=>r.best||0));
-const C={kp:'#DB5A9C',kf:'#DB5A9C',bl:'#E4432D',fn:'#F1BF1C',ff:'#2D5AD6',ft:'#2E9C5A',iv:'#7A4FCF'};
+const C={vd:'#1F7A7A',kp:'#DB5A9C',kf:'#DB5A9C',bl:'#E4432D',fn:'#F1BF1C',ff:'#2D5AD6',ft:'#2E9C5A',iv:'#7A4FCF'};
 const rows=TK.stronger().filter(r=>r.l).slice(0,4).map(r=>{const to=Math.round(r.to*100),from=r.from==null?null:Math.round(r.from*100),up=from!=null&&to>from;
  return`<div class="row"><span>${r.l}${from==null?'<span class="tag">Ny</span>':up?' <span class="mut" style="font-size:13px">↑</span>':''}</span><span class="bar" role="img" aria-label="${from!=null?'fra '+from+' % ':''}til ${to} %"><i style="width:${to}%;background:${C[r.g]}"></i>${from!=null?`<i style="left:${from}%;width:3px;background:#17161A;border-radius:0"></i>`:''}</span></div>`}).join('');
 const wk=TK.week().map(w=>`<div>${w.lab}<span class="${w.d===TK.today()?'now':w.st==='done'?'done':w.st==='frozen'?'frozen':''}"></span></div>`).join('');

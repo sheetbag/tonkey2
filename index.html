@@ -70,7 +70,7 @@ const FLAME='<svg width="18" height="18" viewBox="0 0 24 24" fill="#F1BF1C" aria
 const SNOW='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"/></svg>';
 const CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F4F0E7" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},sum=o=>Object.values(o||{}).reduce((a,v)=>a+((v&&v.st)||0),0);
-const GC={kp:'#DB5A9C',kf:'#DB5A9C',bl:'#E4432D',fn:'#F1BF1C',ff:'#2D5AD6',ft:'#2E9C5A',iv:'#7A4FCF'};
+const GC={vd:'#1F7A7A',kp:'#DB5A9C',kf:'#DB5A9C',bl:'#E4432D',fn:'#F1BF1C',ff:'#2D5AD6',ft:'#2E9C5A',iv:'#7A4FCF'};
 
 function render(){
  TK.reload();
@@ -107,6 +107,7 @@ ${chips?`<p class="h2">Øret ditt akkurat nå</p><div class="ear">${chips}</div>
 <a class="g" href="formogfarge/#t"><span class="ic" style="background:#2E9C5A;color:#fff" aria-hidden="true">♪</span><h3>Finn tonen</h3><span>★ ${sum(ff.tl)}/24</span></a>
 <a class="g" href="formogfarge/#k"><span class="ic" style="background:conic-gradient(#F1BF1C 0 25%,#2D5AD6 0 50%,#DB5A9C 0 75%,#2E9C5A 0)" aria-hidden="true"></span><h3>Klangfarge</h3><span>★ ${sum(ff.kl)}/36</span></a>
 <a class="g" href="formogfarge/#kp"><span class="ic" style="background:#17161A" aria-hidden="true"><svg width="30" height="24" viewBox="0 0 30 24"><rect x="1" y="1" width="28" height="22" rx="2" fill="#FBF8F2"/><path d="M8 1v22M15 1v22M22 1v22" stroke="#17161A" stroke-width="1.2"/><rect x="5.5" y="1" width="5" height="13" fill="#17161A"/><rect x="12.5" y="1" width="5" height="13" fill="#F1BF1C"/><rect x="19.5" y="1" width="5" height="13" fill="#17161A"/></svg></span><h3>Klangfarge · piano</h3><span>★ ${sum(ff.kp)}/39</span></a>
+<a class="g" href="formogfarge/#v"><span class="ic" style="background:#1F7A7A" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/></svg></span><h3>Voicing-detektiv</h3><span>★ ${sum(ff.vd)}/30</span></a>
 <a class="g" href="formogfarge/#i"><span class="ic" style="background:#7A4FCF;color:#fff;font-size:19px" aria-hidden="true">R5</span><h3>Intervaller</h3><span>★ ${sum(ff.il)}/60</span></a>
 </div>
 <p class="foot">Dagsmålet er ${G} minutter eller én hel økt. Hver 7. dag på rad gir en streakfrys (maks 2). Fremgangen lagres på denne telefonen.</p>`;
