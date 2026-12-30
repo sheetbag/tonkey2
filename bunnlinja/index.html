@@ -413,6 +413,7 @@ document.addEventListener('keydown',e=>{if(!G||$('#play').hidden||e.metaKey||e.c
  else if(e.key==='Enter'&&!G.rush){e.preventDefault();G.checked?newRound():check()}
  else if(e.key==='Backspace'&&!G.checked){const i=G.ans.map(a=>!!a.b||a.b===0).lastIndexOf(true);if(i>=0){G.ans[i]={b:null,c:null};G.cur=i;G.choose=-1;renderSlots();renderCh()}}});
 renderHome();
+try{localStorage.setItem('tonkey.meta.bl',JSON.stringify({lv:LV.length}))}catch(e){}
 {const ST=TK.station();if(ST&&ST.g==='bl')TK.gate(ST,()=>{ac();start(ST.cfg.lv,0,ST)})}
 window.tk={g:()=>G,check,bassOf,st:()=>[STK,BEST]};
 }

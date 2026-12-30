@@ -169,10 +169,16 @@ h1,h2,h3,h4{margin:0;line-height:1.05;text-wrap:balance}
 .clk{font-size:22px;font-variant-numeric:tabular-nums}.clk.rush{color:#E4432D}
 #ngfb{color:var(--mut)}
 .nb{display:grid;grid-template-columns:30px repeat(6,minmax(0,1fr));max-width:380px;margin:0 auto;background:var(--wood);border-radius:16px;padding:0 6px 6px 0;-webkit-user-select:none;user-select:none}
+.nb>.fn{height:var(--h)}
+.rpad{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:min(92vw,360px);height:108px;margin:6px auto 0}
+.rkw{background:#FBF8F2;color:#17161A;border-radius:0 0 12px 12px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:800;font-size:18px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+.rkb{position:absolute;top:0;width:13%;height:50%;background:#17161A;color:#F4F0E7;border-radius:0 0 9px 9px;font-size:10.5px;font-weight:700;line-height:1.15;z-index:2;padding:0}
+.rkb:disabled{opacity:.35}.rpad .x{background:#E4432D!important;color:#fff!important;animation:kshk .35s}.rpad .ok{background:#2E9C5A!important;color:#fff!important}
+.nc .dot.rq{background:#F1BF1C;color:#17161A;font-weight:800;font-size:16px;animation:rq 1.2s ease-in-out infinite}@keyframes rq{50%{transform:scale(1.12)}}
 .nb .sn{text-align:center;font-size:13px;font-weight:700;color:var(--mut);padding:6px 0 2px}
 .nc{height:var(--h);position:relative;display:grid;place-items:center;border-bottom:3px solid var(--fw)}
 .nc::before{content:"";position:absolute;left:50%;top:0;bottom:-3px;width:var(--w);margin-left:calc(var(--w) / -2);background:var(--str)}
-.nc.op{border-bottom:7px solid var(--ink);background:var(--bg)}.nc.op::before{opacity:.35}.fn.op{background:var(--bg);height:var(--h);border-bottom:7px solid transparent}.nc.top{border-top:3px solid var(--fw)}
+.nc.op{border-bottom:7px solid var(--ink);background:var(--bg)}.nc.op::before{opacity:.35}.fn.op{background:var(--bg);height:var(--h);border-bottom:7px solid transparent}.nc.ftop{border-top:3px solid var(--fw)}
 .nc.off{cursor:default;background-color:color-mix(in srgb,var(--bg) 55%,transparent)}.nc.off::before{opacity:.3}
 .nc .dot{width:min(36px,calc(var(--h) - 8px));height:min(36px,calc(var(--h) - 8px));font-size:12px;animation:none}
 .dot.ok{background:#2E9C5A;color:#fff}.dot.no{background:#E4432D;color:#fff}
@@ -337,10 +343,10 @@ LV.forEach(L=>{if(L.sh==='mix')L.sh=ALL});
 
 /* lagring */
 const KEY='formogfarge.v1';
-const fresh=()=>({v:1,lv:{},solved:0,nl:{},tl:{},il:{},kl:{},nr:{},tab:'ff',set:{tap:1,open:0,h:0,fx:1}});
+const fresh=()=>({v:1,lv:{},solved:0,nl:{},tl:{},il:{},kl:{},rl:{},nr:{},tab:'ff',set:{tap:1,open:0,h:0,fx:1}});
 let S=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)S=Object.assign(fresh(),s);S.set=Object.assign(fresh().set,S.set)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-{const hh=location.hash.slice(1);if(hh==='kp'){S.tab='k';S.km='p'}else if(hh==='k'){S.tab='k';S.km='g'}else if(['ff','n','t','i','v'].includes(hh))S.tab=hh}
+{const hh=location.hash.slice(1);if(hh==='kp'){S.tab='k';S.km='p'}else if(hh==='k'){S.tab='k';S.km='g'}else if(['ff','n','t','i','v','r'].includes(hh))S.tab=hh}
 if(!S.nlv){const MP=[0,3,7,8,9,18,24,25,26,27,28,29,30,31,32,33],o={},r={};Object.entries(S.nl||{}).forEach(([i,v])=>{if(MP[i]!=null)o[MP[i]]=v});Object.entries(S.nr||{}).forEach(([k,v])=>{if(k[0]==='n'){const j=MP[+k.slice(1)];if(j!=null)r['n'+j]=v}else r[k]=v});S.nl=o;S.nr=r;S.nlv=2;save()}
 const stars=i=>(S.lv[i]&&S.lv[i].st)||0;
 const open=i=>i===0||S.set.open||stars(i-1)>=2||!!S.lv[i];
@@ -521,7 +527,7 @@ function tap(st,fr){if(!G)return;
  G.mk[st]=null;if(G.u[st]>=0)tapNote(TU[st]+G.u[st],false,st);else if(VO[st])try{VO[st].g.gain.setTargetAtTime(0,AC.currentTime,.02)}catch(e){};render()}
 function burst(){const r=$('#pb').getBoundingClientRect(),nat=[0,4,7,11,2,9,5];for(let j=0;j<16;j++){const d=document.createElement('span'),a=j/16*6.283,ds=70+Math.random()*60;d.style.cssText=`position:absolute;z-index:9;pointer-events:none;width:11px;height:11px;border-radius:${j%2?'3px':'50%'};left:${r.left+r.width/2-5}px;top:${r.top+scrollY+r.height/2-5}px;background:${CL[nat[j%7]]};transition:transform .75s ease-out,opacity .75s`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${Math.cos(a)*ds}px,${Math.sin(a)*ds}px) rotate(160deg) scale(.2)`;d.style.opacity='0'}));setTimeout(()=>d.remove(),850)}}
 function renderHome(){
- $('#tabs').innerHTML=[['ff','Form & Farge'],['n','Finn noten'],['t','Finn tonen'],['i','Intervaller'],['k','Klangfarge'],['v','Detektiv']].map(([k,l])=>`<button data-a="tab" data-k="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('');
+ $('#tabs').innerHTML=[['ff','Form & Farge'],['n','Finn noten'],['t','Finn tonen'],['r','Hvilken tone?'],['i','Intervaller'],['k','Klangfarge'],['v','Detektiv']].map(([k,l])=>`<button data-a="tab" data-k="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('');
  {const tb=$('#tabs'),on=tb.querySelector('[aria-pressed=true]');if(on)tb.scrollLeft=on.offsetLeft-tb.offsetLeft-(tb.clientWidth-on.offsetWidth)/2}
  drawLogo();if(S.tab==='ff')renderFF();else if(S.tab==='k')renderKF();else if(S.tab==='v')renderVD();else renderList(S.tab)}
 function drawLogo(){
@@ -599,6 +605,7 @@ const NL=[
  ['Noter: første posisjon','Les noten og finn nøyaktig den tonen.',A6,0,4,0,'s',4],
  ['Noter: hele halsen','Alle toner, riktig oktav, hvor som helst.',A6,0,12,1,'s',5]
 ].map(([n,ds,str,lo,hi,acc,m,t],i)=>({i,k:'n',n,ds,str,lo,hi,acc,m,t}));
+const RL=NL.filter(L=>L.m==='l').map((L,i)=>Object.assign({},L,{i,k:'r',t:Math.max(2,L.t-.5)}));
 const TL=[
  ['Naboer','Referansetonen står på brettet. Målet er maks fire halvtoner unna, på samme streng.',[1],0,9,'r',4,6],
  ['Én streng','Opp til en oktav fra referansen, på A-strengen.',[1],0,12,'r',12,6],
@@ -635,7 +642,7 @@ const IL=[
  ['Hør og finn: nær','Intervallet spilles, men navnet får du ikke. Finn tonen fra R.',[1,2,3],0,7,[3,4,5,7,12],'any',1,1,5],
  ['Hør og finn: hele halsen','Alle intervaller opp, alle strenger, bånd 0–9.',A6,0,9,UP,'any',1,1,5.5]
 ].map(([n,ds,str,lo,hi,ivs,rule,dir,ear,t],i)=>({i,k:'i',n,ds,str,lo,hi,ivs,rule,dir,ear,t}));
-const GN={n:'Finn noten',t:'Finn tonen',i:'Intervaller'};
+const GN={n:'Finn noten',t:'Finn tonen',i:'Intervaller',r:'Hvilken tone?'};
 const ivRule=(r,p,rl,d)=>!(p[0]===r[0]&&p[1]===r[1])&&(rl==='same'?p[0]===r[0]:rl==='next'?p[0]===r[0]+d:rl==='two'?p[0]===r[0]+2*d:true);
 const warpX=(a,b)=>a!==b&&Math.min(a,b)<=3&&Math.max(a,b)>=4;
 const bw=n=>n===1?'ett bånd':n+' bånd';
@@ -647,7 +654,7 @@ const SHN=['dype E','A','D','G','B','lyse e'],STN=s=>['den dype E-strengen','A-s
 function zdesc(L){const a=L.str,sp=a.length===6?'alle seks strenger':a.length===1?STN(a[0]):a.length===2?SHN[a[0]]+'- og '+SHN[a[1]]+'-strengen':a.map(x=>SHN[x]).join(', ');
  return sp+' · bånd '+L.lo+'–'+L.hi+(L.lo===0?' (0 = åpen streng)':'')}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const LS=k=>k==='n'?NL:k==='i'?IL:TL,SS=k=>k==='n'?S.nl:k==='i'?S.il:S.tl;
+const LS=k=>k==='n'?NL:k==='r'?RL:k==='i'?IL:TL,SS=k=>k==='n'?S.nl:k==='r'?(S.rl||(S.rl={})):k==='i'?S.il:S.tl;
 const nStars=(k,i)=>(SS(k)[i]&&SS(k)[i].st)||0;
 const nOpen=(k,i)=>i===0||S.set.open||nStars(k,i-1)>=2||!!SS(k)[i];
 const fmt=x=>x.toFixed(1).replace('.',',');
@@ -655,8 +662,8 @@ let N=null,NT=0,MT2=0;
 const zone=L=>L.str.flatMap(s=>Array.from({length:L.hi-L.lo+1},(_,j)=>[s,L.lo+j]));
 const mid=([s,f])=>TU[s]+f;
 function nStart(k,i,rush,Lo,st){nStop();const L=Lo||LS(k)[i];N={st:st||null,n:(st&&st.cfg&&st.cfg.n)||10,xp:0,k,L,round:0,cnt:0,res:[],times:[],rush:rush||0,score:0,prev:-1,mic:false,mg:null,ready:false,marks:{},done:false,ts:null,ref:null};resetStreak();
- show('ng');$('#ngt').textContent=(rush?'Tidsprøve · ':'')+L.n;$('#ngmic').hidden=k==='n'&&L.m==='a';$('#ngmic').setAttribute('aria-pressed','false');$('#nghr').textContent='';
- const how=k==='i'?(L.ear?'Du hører R og intervallet. Finn tonen.':'Finn intervallet fra R. Du kan trykke på R for å høre den igjen.')+(L.dir<0?' Intervallet ligger under R.':''):k==='t'?L.ds:L.m==='a'?'Finn alle steder tonen finnes.':L.m==='s'?'Les noten og finn nøyaktig den tonen.':L.m==='o'?'Finn tonen i riktig oktav. Dype E åpen er E2.':L.str.length>1?'Hver runde får du en tone og én streng den skal finnes på.':'Finn tonen på strengen.';
+ show('ng');$('#ngt').textContent=(rush?'Tidsprøve · ':'')+L.n;$('#ngmic').hidden=k==='r'||k==='n'&&L.m==='a';$('#ngmic').setAttribute('aria-pressed','false');$('#nghr').textContent='';
+ const how=k==='r'?'Se prikken på gripebrettet og trykk riktig tone på tastaturet. Trykk på prikken for å høre den.':k==='i'?(L.ear?'Du hører R og intervallet. Finn tonen.':'Finn intervallet fra R. Du kan trykke på R for å høre den igjen.')+(L.dir<0?' Intervallet ligger under R.':''):k==='t'?L.ds:L.m==='a'?'Finn alle steder tonen finnes.':L.m==='s'?'Les noten og finn nøyaktig den tonen.':L.m==='o'?'Finn tonen i riktig oktav. Dype E åpen er E2.':L.str.length>1?'Hver runde får du en tone og én streng den skal finnes på.':'Finn tonen på strengen.';
  $('#ngp').innerHTML=`<p class="zn"><b>${rush?'Tidsprøve · 60 sek':N.n+' runder · mål '+fmt(L.t)+' s'}</b> · ${zdesc(L)}</p><p class="ins mut">${how}${$('#ngmic').hidden?'':' Skal du svare med gitaren, slå det på først.'+(k==='i'?' Da sjekkes bare tonehøyden.':'')}</p><button class="btn" id="ngstart">Start</button>`;
  $('#ngclk').className='clk'+(rush?' rush':'');$('#ngclk').textContent=rush?'60,0 s':'0,0 s';$('#ngfb').textContent='';renderNB();renderND()}
 function nGo(){if(!N||N.ready||N.cd)return;const me=N,a=ac();N.cd=1;let c=3;
@@ -672,6 +679,8 @@ function nRound(){if(!N)return;if(!N.rush&&N.round>=N.n)return nEnd();
   const m=mid(pos);N.tm=m;N.pc=m%12;N.fl=ACC.has(N.pc)&&Math.random()<.5;N.prev=m;if(N.ts!=null)N.okm=zz.filter(p=>mid(p)%12===N.pc).map(mid);
   if(L.m==='a'){N.need=z.filter(p=>mid(p)%12===N.pc).map(p=>p.join());N.found=[]}
   drawPrompt();N.t0=performance.now()}
+ else if(N.k==='r'){let pos;for(let t=0;t<60;t++){pos=z[Math.floor(Math.random()*z.length)];const pc=mid(pos)%12;if(!L.acc&&ACC.has(pc))continue;if(pc===N.prev%12&&t<50)continue;break}
+  N.pos=pos;N.tm=mid(pos);N.pc=N.tm%12;N.fl=ACC.has(N.pc)&&Math.random()<.5;N.prev=N.tm;drawPrompt();N.t0=performance.now()}
  else if(N.k==='i')ivRound(L,z);
  else{const refNow=L.ref==='r'||(L.ref==='s'&&N.cnt%4===0);let tg;
   if(L.ref==='r'){for(let t=0;t<60;t++){const r=z[Math.floor(Math.random()*z.length)],c=z.filter(p=>mid(p)!==mid(r)&&Math.abs(mid(p)-mid(r))<=L.iv);if(!c.length)continue;N.ref=r;tg=c[Math.floor(Math.random()*c.length)];if(mid(tg)!==N.prev||t>50)break}}
@@ -696,11 +705,17 @@ function staffSvg(m,fl){const w=m+12,pc=w%12,oct=Math.floor(w/12)-1,n=(fl?NFL:NS
  if(n.length>1)h+=`<text x="${fl?163:160}" y="${y+7}" font-size="24" font-family="'Noto Music',serif" fill="currentColor">${fl?'♭':'♯'}</text>`;
  h+=`<ellipse cx="197" cy="${y}" rx="8.2" ry="6" transform="rotate(-20 197 ${y})" fill="currentColor"/>`;
  return`<svg viewBox="0 0 320 180" role="img" aria-label="Note ${nmo(m,fl)}">${h}</svg>`}
+function rPad(L){const W=[0,2,4,5,7,9,11],Bk=[[1,1],[3,2],[6,4],[8,5],[10,6]];
+ return`<div class="rpad">${W.map(pc=>`<button class="rkw" data-rk="${pc}">${nm(pc)}</button>`).join('')}${Bk.map(([pc,i])=>`<button class="rkb" data-rk="${pc}" style="left:calc(${i} * 100% / 7 - 6.5%)" ${L.acc?'':'disabled'} aria-label="${nm(pc)} eller ${nm(pc,true)}">${nm(pc)}<br>${nm(pc,true)}</button>`).join('')}</div>`}
+function rAnswer(pc,btn){if(!N||N.k!=='r'||!N.ready||N.done)return;
+ if(pc===N.pc){btn&&btn.classList.add('ok');N.marks[N.pos.join()]='g';try{const a=ac();pluck(bus||newBus(),N.tm,a.currentTime+.01,.55,N.pos[0])}catch(e){}return nOk()}
+ N.wrong++;sfx('bad');streak(false);if(btn){btn.classList.remove('x');void btn.offsetWidth;btn.classList.add('x')}$('#ngfb').textContent=`Ikke ${nm(pc)}`}
 function drawPrompt(){const L=N.L;let h='';
  if(N.k==='n'){if(L.m==='s')h=staffSvg(N.tm,N.fl)+`<p>Finn nøyaktig denne tonen</p><p class="zn mut">${zdesc(L)}</p>`;
   else if(L.m==='o')h=`<div class="big">${nm(N.pc,N.fl)}<sub>${Math.floor(N.tm/12)-1}</sub></div><p>Riktig oktav</p><p class="zn mut">${zdesc(L)}</p>`;
   else if(L.m==='a')h=`<div class="big">${nm(N.pc,N.fl)}</div><p>Finn alle ${nm(N.pc,N.fl)}-er · ${N.need.length} igjen</p><p class="zn mut">${zdesc(L)}</p>`;
   else h=`<div class="big">${nm(N.pc,N.fl)}</div><p>${N.ts!=null?'på <b>'+STN(N.ts)+'</b>':'Finn '+nm(N.pc,N.fl)+' på '+STN(L.str[0])}</p><p class="zn mut">bånd ${L.lo}–${L.hi}</p>`}
+ else if(N.k==='r')h=`<p style="margin:0;font-weight:700">Hvilken tone er markert?</p>${rPad(L)}`;
  else if(N.k==='i'){const dw=N.d>0?'opp':'ned';
   h=L.ear?`<div class="row"><button id="ngplay" aria-label="Spill intervallet"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button></div><p>Hør intervallet ${dw} fra R</p><p class="zn mut">${ivWhere()} · ${zdesc(L)}</p>`
   :`<div class="big">${IVS[N.iv]}</div><p><b>${IVN[N.iv]} ${dw}</b> fra ${nm(N.prev%12)} · ${ivWhere()}</p><p class="zn mut">${zdesc(L)}</p>`}
@@ -712,9 +727,10 @@ function renderNB(){const L=N.L,rows=[];for(let f=L.lo;f<=L.hi;f++)rows.push(f);
  rows.forEach(f=>{h+=`<div class="fn${[3,5,7,9,12].includes(f)?' in':''}${f===0?' op':''}" style="--h:${H}px">${f||''}</div>`;
   for(let s=0;s<6;s++){const act=N.ts!=null?s===N.ts:L.str.includes(s),k=s+','+f,mk=N.marks[k],m=TU[s]+f,iv=N.k==='i'&&N.ref,lab=iv?ivl(m-mid(N.ref)):nm(m%12,N.fl);let c='';
    if(mk==='g')c=`<span class="dot ok">${lab}</span>`;else if(mk==='r')c=`<span class="dot no">${iv?lab:N.k==='t'||S.set.tap?nm(m%12):''}</span>`;
+   else if(N.k==='r'&&N.pos&&N.pos[0]===s&&N.pos[1]===f)c=`<span class="dot rq">?</span>`;
    else if(act&&showAll(s,f))c=`<span class="dot gh">${lab}</span>`;
    else if(N.ref&&N.ref[0]===s&&N.ref[1]===f)c=`<span class="dot ref${iv?' rr':''}">${iv?'R':'ref'}</span>`;
-   h+=`<button class="nc${f===0?' op':''}${f===L.lo&&f>0?' top':''}${act?'':' off'}${wp&&s===4?' wp':''}${inl(s,f)}" style="--w:${WD[s]}px;--h:${H}px" data-ns="${s}" data-nf="${f}" ${act?'':'disabled'} aria-label="${SN[s]}-streng, bånd ${f}">${c}</button>`}});
+   h+=`<button class="nc${f===0?' op':''}${f===L.lo&&f>0?' ftop':''}${act?'':' off'}${wp&&s===4?' wp':''}${inl(s,f)}" style="--w:${WD[s]}px;--h:${H}px" data-ns="${s}" data-nf="${f}" ${act?'':'disabled'} aria-label="${SN[s]}-streng, bånd ${f}">${c}</button>`}});
  $('#nb').innerHTML=h}
 function renderND(){if(N.rush){$('#ngd').innerHTML=`<b>${N.score}</b>`;return}$('#ngd').innerHTML=Array.from({length:N.n},(_,j)=>{const r=N.res[j];return`<i class="${r==null?'':r>=3?'f':r>=1?'h':'m'}"></i>`}).join('')}
 function nTick(){if(!N||N.dead)return;const now=performance.now();
@@ -722,6 +738,7 @@ function nTick(){if(!N||N.dead)return;const now=performance.now();
  else{$('#ngclk').className='clk';if(!N.done)$('#ngclk').textContent=fmt(Math.max(0,(now-N.t0)/1000))+' s'}
  requestAnimationFrame(nTick)}
 function nTap(s,f){if(!N||!N.ready)return;if(N.done){clearTimeout(NT);return nRound()}const m=TU[s]+f;
+ if(N.k==='r'){if(N.pos[0]===s&&N.pos[1]===f){const a=ac();pluck(bus||newBus(),m,a.currentTime+.01,.55,s)}return}
  if(N.k==='i'&&N.ref&&N.ref[0]===s&&N.ref[1]===f)return playNotes([m]);
  if(N.k==='t'||N.k==='i'||S.set.tap){const a=ac();pluck(bus||newBus(),m,a.currentTime+.01,.55,s);playEnd=a.currentTime+1}
  nAnswer(m,[s,f])}
@@ -743,11 +760,12 @@ function nOk(){N.done=true;const dt=Math.max(0,(performance.now()-N.t0)/1000),L=
  nLog(dt);
  const pts=N.k==='t'||N.k==='i'?(N.wrong===0?3:N.wrong<=2?2:N.wrong<=5?1:0):L.m==='a'?(N.wrong===0?3:N.wrong<=2?1:0):(N.wrong===0?3:N.wrong===1?1:0);
  if(N.rush){if(pts>=2)N.score++}else{N.res.push(pts);N.round++}
- $('#ngclk').textContent=fmt(dt)+' s';$('#ngfb').textContent=N.k==='i'?IVN[N.iv]+(N.d<0?' ned':'')+(N.okp.some(k=>warpX(+k[0],N.ref[0]))&&N.rl!=='any'?' · over warpen':'')+(N.wrong?` · ${N.wrong} bom`:dt<=L.t?' · rask!':''):(N.k==='t'?nmo(N.tm)+' · ':'')+(N.wrong?`${N.wrong} bom`:(dt<=L.t?'Rask og riktig!':'Riktig'));
+ $('#ngclk').textContent=fmt(dt)+' s';$('#ngfb').textContent=N.k==='i'?IVN[N.iv]+(N.d<0?' ned':'')+(N.okp.some(k=>warpX(+k[0],N.ref[0]))&&N.rl!=='any'?' · over warpen':'')+(N.wrong?` · ${N.wrong} bom`:dt<=L.t?' · rask!':''):(N.k==='t'?nmo(N.tm)+' · ':N.k==='r'?nm(N.pc,N.fl)+' · ':'')+(N.wrong?`${N.wrong} bom`:(dt<=L.t?'Rask og riktig!':'Riktig'));
  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
  renderNB();renderND();NT=setTimeout(()=>{if(N&&N.done)nRound()},N.rush?(N.k==='i'?600:380):(N.k==='i'?1400:N.k==='n'&&L.m==='l'?1100:900))}
 function nLog(dt){const L=N.L,ok=!N.wrong,xp=ok?(dt<=L.t?3:2):1;N.xp+=xp;
  if(N.k==='i')return TK.ans(`iv:${N.iv}:${N.d<0?'d':'u'}`,`${IVN[N.iv]} ${N.d<0?'ned':'opp'}`,ok,dt,xp,L.t);
+ if(N.k==='r'){const[s0,f0]=N.pos,z0=f0<=5?0:f0<=9?1:2;return TK.ans(`rn:${s0}:${z0}`,'Les: '+TK.fnLabel(s0,z0),ok,dt,xp,L.t)}
  if(N.k==='t')return TK.ans(`ft:L${L.i}`,`Finn tonen: ${L.n}`,ok,dt,xp,L.t);
  const s=N.ts!=null?N.ts:L.str.length===1?L.str[0]:null;
  if(L.m==='l'&&s!=null){const f=N.tm-TU[s],z=f<=5?0:f<=9?1:2;return TK.ans(TK.fnId(s,z),TK.fnLabel(s,z),ok,dt,xp,L.t)}
@@ -998,11 +1016,12 @@ function renderVD(){let i0=VL.findIndex((L,i)=>vOpen(i)&&vStars(i)<2);if(i0<0)i0
  $('#vback').addEventListener('click',()=>{const st=V&&V.st;V=null;if(st)return TK.leave();show('home')})}
 
 function renderList(k){const Ls=LS(k),nx=Ls.find(L=>nOpen(k,L.i)&&nStars(k,L.i)<2)||Ls[Ls.length-1],tot=Object.values(SS(k)).reduce((a,v)=>a+v.st,0);
- const G2=k==='n'?[['Ankerstrengene','Dype E og A: noen bånd om gangen, så hele strenger, så begge.',0,9],['D og G','Samme oppskrift på strengene i midten.',10,18],['B og lyse e','B-strengen er den rare. Den lyse e kjenner du allerede.',19,24],['Posisjoner','Alle strenger innenfor en del av halsen, til slutt hele.',25,29],['Oktaver','Ikke bare riktig tone, men riktig høyde.',30,31],['Notesystem','Gitarnoter klinger en oktav lavere enn de står.',32,33]]:k==='i'?[['Samme streng','Ett bånd er én halvtone. Tell deg fram.',0,2],['Neste streng','Strengene står en kvart fra hverandre, så hvert intervall får sin faste form.',3,6],['To strenger opp','Septimene og oktaven bor to strenger opp.',7,8],['Warpen','G til B er en stor ters, ikke en kvart. Former som krysser, flyttes ett bånd fram.',9,12],['Posisjoner','Finn intervallet hvor som helst i et område.',13,15],['Nedover','Intervallet ligger under R.',16,17],['Fra øret','Du hører intervallet uten navn. Finn det på brettet.',18,19]]:[['Med referanse','Du får en kjent tone å måle fra.',0,5],['Uten fast holdepunkt','Nå må tonen sitte i øret.',6,7]];
+ const G2=k==='r'?[['Ankerstrengene','Les tonene på dype E og A: noen bånd om gangen, så hele strenger.',0,9],['D og G','Samme oppskrift på strengene i midten.',10,18],['B og lyse e','B-strengen er den rare. Den lyse e kjenner du allerede.',19,24],['Posisjoner','Alle strenger i et område, til slutt hele halsen.',25,28]]:k==='n'?[['Ankerstrengene','Dype E og A: noen bånd om gangen, så hele strenger, så begge.',0,9],['D og G','Samme oppskrift på strengene i midten.',10,18],['B og lyse e','B-strengen er den rare. Den lyse e kjenner du allerede.',19,24],['Posisjoner','Alle strenger innenfor en del av halsen, til slutt hele.',25,29],['Oktaver','Ikke bare riktig tone, men riktig høyde.',30,31],['Notesystem','Gitarnoter klinger en oktav lavere enn de står.',32,33]]:k==='i'?[['Samme streng','Ett bånd er én halvtone. Tell deg fram.',0,2],['Neste streng','Strengene står en kvart fra hverandre, så hvert intervall får sin faste form.',3,6],['To strenger opp','Septimene og oktaven bor to strenger opp.',7,8],['Warpen','G til B er en stor ters, ikke en kvart. Former som krysser, flyttes ett bånd fram.',9,12],['Posisjoner','Finn intervallet hvor som helst i et område.',13,15],['Nedover','Intervallet ligger under R.',16,17],['Fra øret','Du hører intervallet uten navn. Finn det på brettet.',18,19]]:[['Med referanse','Du får en kjent tone å måle fra.',0,5],['Uten fast holdepunkt','Nå må tonen sitte i øret.',6,7]];
  $('#cont').innerHTML=`<div class="k">${SS(k)[nx.i]?'Fortsett':'Neste opp'} · Nivå ${nx.i+1}</div><h3>${nx.n}</h3><p class="mut">${nx.ds}</p><div class="bts2"><button class="btn" data-a="ngo" data-k="${k}" data-l="${nx.i}">Spill</button><button class="btn alt" data-a="nrush" data-k="${k}" data-l="${nx.i}">Tidsprøve 60 sek</button></div><div class="sum"><div><b>${tot} / ${Ls.length*3}</b><span class="mut">stjerner</span></div><div><b>${fmt(nx.t)} s</b><span class="mut">mål for tre stjerner</span></div></div>`;
  $('#map').innerHTML=G2.map(([wn,wd,a,b])=>`<div class="wl"><h3>${wn}</h3><p class="mut">${wd}</p></div><div class="lvls">${Ls.slice(a,b+1).map(L=>{const o=nOpen(k,L.i),st=nStars(k,L.i),r=SS(k)[L.i],rb=S.nr[k+L.i];return`<button class="lvl" data-a="ngo" data-k="${k}" data-l="${L.i}" ${o?'':'disabled'}><div class="tp"><span>Nivå ${L.i+1}</span>${o?`<span class="stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></span>`:'<span>Låst</span>'}</div><h4>${L.n}</h4><p>${L.ds}</p><span class="tm">Mål ${fmt(L.t)} s${r&&r.bt<99?` · beste snitt ${fmt(r.bt)} s`:''}${rb?` · tidsprøve ${rb}`:''}</span></button>`}).join('')}</div>`).join('')}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;
  if(t.dataset.ns!=null)return nTap(+t.dataset.ns,+t.dataset.nf);
+ if(t.dataset.rk!=null)return rAnswer(+t.dataset.rk,t);
  if(a==='tab'){S.tab=t.dataset.k;save();try{history.replaceState(null,'','#'+S.tab)}catch(_){}return renderHome()}
  if(a==='ngo')return nStart(t.dataset.k,+t.dataset.l,0);
  if(a==='vgo'){ac();return vStart(+t.dataset.l)}
@@ -1016,9 +1035,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.id==='ngref'&&N&&N.ref)return playNotes([mid(N.ref)])});
 
 renderHome();
-addEventListener('hashchange',()=>{let hh=location.hash.slice(1);if(hh==='kp'||hh==='k'){S.km=hh==='kp'?'p':'g';hh='k'}if(['ff','n','t','i','k','v'].includes(hh)){S.tab=hh;save();if(!$('#home').hidden)renderHome()}});
-{const ST=TK.station();if(ST&&['ff','fn','ft','iv','kf','vd'].includes(ST.g))TK.gate(ST,()=>{ac();
+addEventListener('hashchange',()=>{let hh=location.hash.slice(1);if(hh==='kp'||hh==='k'){S.km=hh==='kp'?'p':'g';hh='k'}if(['ff','n','t','i','k','v','r'].includes(hh)){S.tab=hh;save();if(!$('#home').hidden)renderHome()}});
+{const ST=TK.station();if(ST&&['ff','fn','ft','iv','kf','vd','rn'].includes(ST.g))TK.gate(ST,()=>{ac();
  if(ST.g==='vd')return vStart(ST.cfg.lv,ST);
+ if(ST.g==='rn'){const c=ST.cfg;if(c.lv!=null)nStart('r',c.lv,0,null,ST);else nStart('r',-1,0,{i:-1,k:'r',n:ST.sub,ds:'',str:[c.s],lo:c.lo,hi:c.hi,acc:c.acc?1:0,m:'l',t:2.5},ST);$('#ngt').textContent=ST.title+' · '+ST.sub;return nGo()}
  if(ST.g==='kf')return kStart(ST.cfg.lv,ST,ST.cfg.m);
  if(ST.g==='ff')return start(ST.cfg.lv,ST);
 if(ST.g==='fn'&&ST.cfg.lv!=null)nStart('n',ST.cfg.lv,0,null,ST);
@@ -1026,7 +1046,9 @@ if(ST.g==='fn'&&ST.cfg.lv!=null)nStart('n',ST.cfg.lv,0,null,ST);
  else if(ST.g==='iv')nStart('i',ST.cfg.lv,0,null,ST);
  else nStart('t',ST.cfg.lv,ST.cfg.rush||0,null,ST);
  $('#ngt').textContent=ST.title+' · '+ST.sub;nGo()})}
-window.tk={v:()=>V,vAns,vCase,VL,pv,PTY,KPS,KPL,pnote,k:()=>K,kAnswer,vo:()=>VO,tap,g:()=>G,n:()=>N,setP,render,st:()=>[STK,BEST]};
+try{localStorage.setItem('tonkey.meta.ff',JSON.stringify({lv:LV.length,nl:NL.length,tl:TL.length,il:IL.length,rl:RL.length,kl:KL.length,kp:KPL.length,vd:VL.length}))}catch(e){}
+addEventListener('keydown',e=>{if(!N||N.k!=='r'||$('#ng').hidden||e.metaKey||e.ctrlKey)return;const k=e.key.toUpperCase(),m={C:0,D:2,E:4,F:5,G:7,A:9,B:11,H:11}[k];if(m!=null){const b=document.querySelector(`[data-rk="${m}"]`);rAnswer(m,b)}});
+window.tk={r:()=>N,rAnswer,v:()=>V,vAns,vCase,VL,pv,PTY,KPS,KPL,pnote,k:()=>K,kAnswer,vo:()=>VO,tap,g:()=>G,n:()=>N,setP,render,st:()=>[STK,BEST]};
 }
 </script>
 </body>

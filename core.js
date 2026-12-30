@@ -27,7 +27,7 @@ const readJ = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } c
 const day = (d = today()) => D.days[d] || (D.days[d] = { xp: 0, sec: 0, done: 0, okt: 0, it: {}, s0: {} });
 
 /* ---------- øvingspunkter ---------- */
-const GAME = { bl: 'Bunnlinja', fn: 'Finn noten', ff: 'Form & Farge', ft: 'Finn tonen', iv: 'Intervaller', kf: 'Klangfarge', kp: 'Klangfarge piano', vd: 'Voicing-detektiv' };
+const GAME = { bl: 'Bunnlinja', fn: 'Finn noten', ff: 'Form & Farge', ft: 'Finn tonen', iv: 'Intervaller', kf: 'Klangfarge', kp: 'Klangfarge piano', vd: 'Voicing-detektiv', rn: 'Hvilken tone?' };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 function strength(it) {
   if (!it || !it.n) return 0;
@@ -113,6 +113,7 @@ function xpUntilNow(off) { // forrige ukes XP fram til samme ukedag
 const BL = [[0,[0,7],'Hjemme eller borte'],[0,[0,5,7],'Tre akkorder'],[0,[0,5,7,9],'Sekseren'],[0,[0,2,5,7,9],'Toeren'],[0,[0,2,4,5,7,9],'Treeren'],[0,[0,2,4,5,7,9],'Hele familien'],[1,[0,5,7],'Moll hjemme'],[1,[0,3,5,8,10],'Popmoll'],[1,[0,5,7,8,10],'v eller V?'],[0,[0,5,7,9,10],'Flatsjuer’n'],[0,[0,5,7,9],'Mollfirer'],[0,[0,3,5,7,8,10],'Mørke gjester'],[0,[0,4,5,7,9],'Tersen i bunn'],[0,[0,4,5,7,9,11],'Ledetonen'],[0,[0,2,5,7],'Kvint i bunn'],[0,[0,2,5,7],'Dobbeldominant'],[0,[0,4,5,7,9],'Veien til seks'],[0,[0,5,7,9],'Sjuere'],[0,[0,2,4,5,7,9],'Gåbass'],[0,[0,2,4,5,7,9,10],'Ekte miks']];
 const FF = ['Kvinter','Ters eller kvint','Treklanger','Åpne akkorder','Barré','Omvendinger','Sus og add9','Åpne sjuere','Skallgrep','Drop 2 og drop 3','Utvidelser','Fri hals'];
 const NLN = ['Dype E · bånd 0–5','Dype E · bånd 5–10','Dype E · bånd 7–12','Dype E · hele strengen','A-strengen · bånd 0–5','A-strengen · bånd 5–10','A-strengen · bånd 7–12','A-strengen · hele strengen','E og A sammen','E og A med halvtoner','D-strengen · bånd 0–5','D-strengen · bånd 5–10','D-strengen · bånd 7–12','D-strengen · hele strengen','G-strengen · bånd 0–5','G-strengen · bånd 5–10','G-strengen · bånd 7–12','G-strengen · hele strengen','D og G sammen','B-strengen · bånd 0–5','B-strengen · bånd 5–10','B-strengen · bånd 7–12','B-strengen · hele strengen','Lyse e','B og lyse e','Første posisjon','Midt på halsen','Opp mot 12','Finn alle','Hele halsen','Oktav: første posisjon','Oktav: hele halsen','Noter: første posisjon','Noter: hele halsen'];
+const RLN = NLN.filter((_, i) => i < 28 || i === 29);
 const NL_MAP = [0,3,7,8,9,18,24,25,26,27,28,29,30,31,32,33];
 const FT = ['Naboer','Én streng','To strenger','Første posisjon','Midt på halsen','Hele halsen','Referanse av og til','Uten referanse'];
 const UP = [1,2,3,4,5,6,7,8,9,10,11,12];
@@ -166,6 +167,16 @@ function planFN() {
   if (due) return zst(due, 'Repetisjon', `${fnLabel(due.s, due.z)} er klar for repetisjon.`);
   return { lv: F, tag: 'Repetisjon', sub: NLN[F], why: 'Holder hele halsen ved like.' };
 }
+function planRN() {
+  const S = readJ('formogfarge.v1'), open = S.set && S.set.open, o = S.rl || {}, F = nextUp(o, RLN.length, open);
+  const zones = Object.entries(D.it).filter(([id, it]) => /^rn:\d:\d$/.test(id) && it.n >= 3).map(([id, it]) => { const [, s, z] = id.split(':').map(Number); return { s, z, it, v: strength(it) }; }).sort((a, b) => a.v - b.v);
+  const zst = (x, tag, why) => ({ s: x.s, lo: ZN[x.z][0], hi: ZN[x.z][1], acc: !!(x.it.n >= 20 && x.it.a > 0.85), tag, sub: `${STS[x.s]}-strengen ${ZN[x.z][0]}–${ZN[x.z][1]}`, why });
+  if (zones.length && zones[0].v < 0.7) return zst(zones[0], 'Svak', `Å lese ${fnLabel(zones[0].s, zones[0].z)} går tregest (${pct(zones[0].v)}).`);
+  if (stars(o, F) < 2) return { lv: F, tag: o[F] ? 'Fortsett' : 'Ny', sub: RLN[F], why: o[F] ? 'Nivået du er på nå i Hvilken tone?' : 'Neste nivå i Hvilken tone?' };
+  const due = zones.find(x => isDue(x.it));
+  if (due) return zst(due, 'Repetisjon', `${fnLabel(due.s, due.z)} er klar for repetisjon.`);
+  return { lv: F, tag: 'Repetisjon', sub: RLN[F], why: 'Holder lesingen ved like.' };
+}
 function planFT() {
   const S = readJ('formogfarge.v1'), o = S.tl || {}, open = S.set && S.set.open, F = frontier(o, FT.length, open);
   return { lv: F, rush: 60, tag: 'Avslutning', sub: '60 sek', why: `Tidsprøve på «${FT[F]}». Så mange du rekker.` };
@@ -196,9 +207,10 @@ function planVD() {
   return { lv: U, tag: weak ? 'Svak' : stars(o, U) >= 2 ? 'Repetisjon' : o[U] ? 'Fortsett' : 'Ny', sub: VDL[U], why: weak ? `${weak.it.l.replace('Detektiv: ', '')} er det du oftest bommer på (${pct(weak.s)}).` : o[U] ? 'Nivået du er på nå i Voicing-detektiv.' : 'Nye saker venter.' };
 }
 function makePlan() {
-  const iv = planIV(), fn = planFN(), bl = planBL(), ff = planFF(), ft = planFT(), rot = Math.round(pd(today()) / 864e5) % 4, kf = planKF(rot === 2 ? 'p' : 'g'), vd = planVD();
+  const iv = planIV(), fn = planFN(), bl = planBL(), ff = planFF(), ft = planFT(), rot = Math.round(pd(today()) / 864e5) % 4, alt = Math.round(pd(today()) / 864e5) % 2 === 1, rn = planRN(), kf = planKF(rot === 2 ? 'p' : 'g'), vd = planVD();
   const st = [
-    { g: 'fn', c: '#F1BF1C', fg: '#17161A', title: 'Finn noten', sub: fn.sub, tag: fn.tag, why: fn.why, url: 'formogfarge/', cfg: fn.lv != null ? { lv: fn.lv } : { s: fn.s, lo: fn.lo, hi: fn.hi, acc: fn.acc }, what: fn.lv != null ? `«${NLN[fn.lv]}». Ti noter, så fort du kan.` : `${STR[fn.s][0].toUpperCase() + STR[fn.s].slice(1)}, bånd ${fn.lo}–${fn.hi}. Ti noter, så fort du kan.` },
+    alt ? { g: 'rn', c: '#F1BF1C', fg: '#17161A', title: 'Hvilken tone?', sub: rn.sub, tag: rn.tag, why: rn.why, url: 'formogfarge/', cfg: rn.lv != null ? { lv: rn.lv } : { s: rn.s, lo: rn.lo, hi: rn.hi, acc: rn.acc }, what: rn.lv != null ? `«${RLN[rn.lv]}». Ti prikker på halsen. Si hvilken tone det er.` : `${STR[rn.s][0].toUpperCase() + STR[rn.s].slice(1)}, bånd ${rn.lo}–${rn.hi}. Ti prikker. Si hvilken tone det er.` }
+      : { g: 'fn', c: '#F1BF1C', fg: '#17161A', title: 'Finn noten', sub: fn.sub, tag: fn.tag, why: fn.why, url: 'formogfarge/', cfg: fn.lv != null ? { lv: fn.lv } : { s: fn.s, lo: fn.lo, hi: fn.hi, acc: fn.acc }, what: fn.lv != null ? `«${NLN[fn.lv]}». Ti noter, så fort du kan.` : `${STR[fn.s][0].toUpperCase() + STR[fn.s].slice(1)}, bånd ${fn.lo}–${fn.hi}. Ti noter, så fort du kan.` },
     { g: 'iv', c: '#7A4FCF', fg: '#fff', title: 'Intervaller', sub: iv.sub, tag: iv.tag, why: iv.why, url: 'formogfarge/', cfg: { lv: iv.lv, n: 6 }, what: `«${IVL[iv.lv][0]}». Seks intervaller fra R.` },
     { g: 'bl', c: '#E4432D', fg: '#fff', title: 'Bunnlinja', sub: bl.sub, tag: bl.tag, why: bl.why, url: 'bunnlinja/', cfg: { lv: bl.lv, n: 5 }, what: `«${BL[bl.lv][2]}». Fem progresjoner. Hør bassen.` },
     { g: 'ff', c: '#2D5AD6', fg: '#fff', title: 'Form & Farge', sub: ff.sub, tag: ff.tag, why: ff.why, url: 'formogfarge/', cfg: { lv: ff.lv, n: 4 }, what: `«${FF[ff.lv]}». Fire akkorder. Bygg grepet.` },
