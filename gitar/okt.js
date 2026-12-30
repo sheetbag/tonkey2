@@ -129,17 +129,31 @@ function cards() {
   next();
 }
 /* ---------- 3: dagens pilar ---------- */
+/* neste form i samme pilar når den forrige sitter: det svakeste eller letteste du ikke kan */
+function nextForm(p, used) {
+  const c = GI.IT.filter(x => x.p === p && !used.includes(x.id)), k = x => (st(x.id) ? st(x.id).s : .5) * 10 + x.lv;
+  return c.sort((a, b) => k(a) - k(b))[0];
+}
 function pillar() {
-  const { it, pc } = E.foc, ks = GI.keysFor(it).filter(k => k !== pc).sort(() => Math.random() - .5), pl = GI.PIL[it.p]; setC(pl.c, pl.fg);
-  S.foc[it.p] = Date.now(); S.lastP = it.p; if (!st(it.id)) S.it[it.id] = { n: 0, iv: 1, s: 0, due: addD(T, 1), last: T }; save();
-  const p0 = GI.place(it, pc), an = k => GI.anchorName(it, k), at = [0, 60, 150, 195], LAB = ['Anker', 'Ny form', 'Ny toneart']; let cur = -1; E.resume = null;
-  const draw = k => {
-    const lab = `<div class="steps">${LAB.map((x, j) => `<span class="${j === Math.min(k, 2) ? 'on' : ''}">${x}</span>`).join('')}</div>`;
-    if (k === 0) return `${lab}<h2>${an(pc)}</h2><p class="l">Spill grepet du kan: ${GI.anchorWord(it)}. Finn grunntonen og hør akkorden.</p><div class="pic">${fig(p0.a, '')}</div>`;
-    const key = k === 1 ? pc : ks[k - 2], p = GI.place(it, key);
-    return `${lab}<h2>${it.title(key)}</h2><p class="l">${k === 1 ? it.tip + ' Veksle: anker, ny form, anker.' : `Samme vei: først ${an(key)}, så den nye formen.`}</p><div class="pic">${fig(p.a, 'Anker', { H: 58 })}${fig(p.n, 'Ny form', { H: 58, gh: it.p === 'sk' || it.p === 'arp' ? [] : p.a, down: it.down })}</div><p class="mut" style="font-size:14px;font-weight:600">${it.sub[0].toUpperCase() + it.sub.slice(1)}. Trykk på et brett for å høre.</p>`;
+  const LAB = ['Anker', 'Ny form', 'Ny toneart'], BTN = ['Videre til ny form', 'Sitter. Ny toneart', 'Sitter. Neste form'], SEC = [30, 90, 60, 60], used = [];
+  const p = E.foc.it.p, pl = GI.PIL[p]; setC(pl.c, pl.fg); S.foc[p] = Date.now(); S.lastP = p; E.resume = null;
+  let it, pc, ks, k = 0, from = 0;
+  const load = (x, key, step) => {
+    it = x; pc = key; k = step; used.push(it.id); ks = GI.keysFor(it).filter(j => j !== pc).sort(() => Math.random() - .5);
+    if (!st(it.id)) S.it[it.id] = { n: 0, iv: 1, s: 0, due: addD(T, 1), last: T }; save();
   };
-  E.tick = el => { const k = at.filter(x => el >= x).length - 1; if (k !== cur) { if (cur >= 0) LYD.chime(); cur = k; $('#b').innerHTML = draw(k); } };
+  const draw = () => {
+    const key = k < 2 ? pc : ks[k - 2], P = GI.place(it, key), an = GI.anchorName(it, key), sub = it.sub[0].toUpperCase() + it.sub.slice(1);
+    const lab = `<div class="steps">${LAB.map((x, j) => `<span class="${j === Math.min(k, 2) ? 'on' : ''}">${x}</span>`).join('')}</div>`;
+    const body = k === 0 ? `<h2>${an}</h2><p class="l">Spill grepet du kan: ${GI.anchorWord(it)}. Finn grunntonen og hør akkorden.</p><div class="pic">${fig(P.a, '')}</div>`
+      : `<h2>${it.title(key)}</h2><p class="l">${k === 1 ? it.tip + ' Veksle: anker, ny form, anker.' : `Samme vei: først ${an}, så den nye formen.`}</p><div class="pic">${fig(P.a, 'Anker', { H: 58 })}${fig(P.n, 'Ny form', { H: 58, gh: it.p === 'sk' || it.p === 'arp' ? [] : P.a, down: it.down })}</div><p class="mut" style="font-size:14px;font-weight:600">${sub}. Trykk på et brett for å høre.</p>`;
+    $('#b').innerHTML = `${lab}${body}<button class="btn" id="nx">${BTN[Math.min(k, 2)]}</button>`;
+    $('#nx').onclick = () => { if (k >= 2) { rate(it.id, 2); fresh(); } else step(); };
+  };
+  const step = () => { if (k === 3) return fresh(); k++; from = E.el; draw(); };
+  const fresh = () => { const n = nextForm(p, used); if (!n) return endPart(); load(n, rnd(GI.keysFor(n)), 1); from = E.el; draw(); };
+  load(E.foc.it, E.foc.pc, 0); draw();
+  E.tick = (el, left) => { if (left > 0 && el - from >= SEC[k]) { LYD.chime(); step(); } };
 }
 /* ---------- 4: musikk ---------- */
 function music() {
