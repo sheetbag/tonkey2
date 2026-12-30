@@ -170,7 +170,9 @@ h1,h2,h3,h4{margin:0;line-height:1.05;text-wrap:balance}
 #ngfb{color:var(--mut)}
 .nb{display:grid;grid-template-columns:30px repeat(6,minmax(0,1fr));max-width:380px;margin:0 auto;background:var(--wood);border-radius:16px;padding:0 6px 6px 0;-webkit-user-select:none;user-select:none}
 .nb>.fn{height:var(--h)}
-.rpad{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:min(92vw,360px);height:108px;margin:6px auto 0}
+.rpw{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:8px 0 max(10px,env(safe-area-inset-bottom));margin:6px auto 0;max-width:380px}
+.ngp.sm{height:76px}
+.rpad{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:min(92vw,380px);height:112px;margin:0 auto}
 .rkw{background:#FBF8F2;color:#17161A;border-radius:0 0 12px 12px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:800;font-size:18px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
 .rkb{position:absolute;top:0;width:13%;height:50%;background:#17161A;color:#F4F0E7;border-radius:0 0 9px 9px;font-size:10.5px;font-weight:700;line-height:1.15;z-index:2;padding:0}
 .rkb:disabled{opacity:.35}.rpad .x{background:#E4432D!important;color:#fff!important;animation:kshk .35s}.rpad .ok{background:#2E9C5A!important;color:#fff!important}
@@ -205,6 +207,7 @@ h1,h2,h3,h4{margin:0;line-height:1.05;text-wrap:balance}
 <p id="nghr" class="mut nghr"></p>
 <div class="ngp" id="ngp"></div>
 <div class="nb" id="nb"></div>
+<div class="rpw" id="rpw" hidden></div>
 </section>
 
 <section id="kf" class="wrap gm" hidden>
@@ -662,7 +665,7 @@ let N=null,NT=0,MT2=0;
 const zone=L=>L.str.flatMap(s=>Array.from({length:L.hi-L.lo+1},(_,j)=>[s,L.lo+j]));
 const mid=([s,f])=>TU[s]+f;
 function nStart(k,i,rush,Lo,st){nStop();const L=Lo||LS(k)[i];N={st:st||null,n:(st&&st.cfg&&st.cfg.n)||10,xp:0,k,L,round:0,cnt:0,res:[],times:[],rush:rush||0,score:0,prev:-1,mic:false,mg:null,ready:false,marks:{},done:false,ts:null,ref:null};resetStreak();
- show('ng');$('#ngt').textContent=(rush?'Tidsprøve · ':'')+L.n;$('#ngmic').hidden=k==='r'||k==='n'&&L.m==='a';$('#ngmic').setAttribute('aria-pressed','false');$('#nghr').textContent='';
+ show('ng');$('#rpw').hidden=true;$('#ngp').classList.remove('sm');$('#ngt').textContent=(rush?'Tidsprøve · ':'')+L.n;$('#ngmic').hidden=k==='r'||k==='n'&&L.m==='a';$('#ngmic').setAttribute('aria-pressed','false');$('#nghr').textContent='';
  const how=k==='r'?'Se prikken på gripebrettet og trykk riktig tone på tastaturet. Trykk på prikken for å høre den.':k==='i'?(L.ear?'Du hører R og intervallet. Finn tonen.':'Finn intervallet fra R. Du kan trykke på R for å høre den igjen.')+(L.dir<0?' Intervallet ligger under R.':''):k==='t'?L.ds:L.m==='a'?'Finn alle steder tonen finnes.':L.m==='s'?'Les noten og finn nøyaktig den tonen.':L.m==='o'?'Finn tonen i riktig oktav. Dype E åpen er E2.':L.str.length>1?'Hver runde får du en tone og én streng den skal finnes på.':'Finn tonen på strengen.';
  $('#ngp').innerHTML=`<p class="zn"><b>${rush?'Tidsprøve · 60 sek':N.n+' runder · mål '+fmt(L.t)+' s'}</b> · ${zdesc(L)}</p><p class="ins mut">${how}${$('#ngmic').hidden?'':' Skal du svare med gitaren, slå det på først.'+(k==='i'?' Da sjekkes bare tonehøyden.':'')}</p><button class="btn" id="ngstart">Start</button>`;
  $('#ngclk').className='clk'+(rush?' rush':'');$('#ngclk').textContent=rush?'60,0 s':'0,0 s';$('#ngfb').textContent='';renderNB();renderND()}
@@ -715,14 +718,14 @@ function drawPrompt(){const L=N.L;let h='';
   else if(L.m==='o')h=`<div class="big">${nm(N.pc,N.fl)}<sub>${Math.floor(N.tm/12)-1}</sub></div><p>Riktig oktav</p><p class="zn mut">${zdesc(L)}</p>`;
   else if(L.m==='a')h=`<div class="big">${nm(N.pc,N.fl)}</div><p>Finn alle ${nm(N.pc,N.fl)}-er · ${N.need.length} igjen</p><p class="zn mut">${zdesc(L)}</p>`;
   else h=`<div class="big">${nm(N.pc,N.fl)}</div><p>${N.ts!=null?'på <b>'+STN(N.ts)+'</b>':'Finn '+nm(N.pc,N.fl)+' på '+STN(L.str[0])}</p><p class="zn mut">bånd ${L.lo}–${L.hi}</p>`}
- else if(N.k==='r')h=`<p style="margin:0;font-weight:700">Hvilken tone er markert?</p>${rPad(L)}`;
+ else if(N.k==='r'){h=`<div class="big" style="font-size:34px">Hvilken tone?</div><p class="zn mut">${zdesc(L)}</p>`;$('#rpw').innerHTML=rPad(L)}
  else if(N.k==='i'){const dw=N.d>0?'opp':'ned';
   h=L.ear?`<div class="row"><button id="ngplay" aria-label="Spill intervallet"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button></div><p>Hør intervallet ${dw} fra R</p><p class="zn mut">${ivWhere()} · ${zdesc(L)}</p>`
   :`<div class="big">${IVS[N.iv]}</div><p><b>${IVN[N.iv]} ${dw}</b> fra ${nm(N.prev%12)} · ${ivWhere()}</p><p class="zn mut">${zdesc(L)}</p>`}
  else h=`<div class="row"><button id="ngplay" aria-label="Spill tonen"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>${N.ref?'<button class="pill" id="ngref">Referanse</button>':''}</div><p>${N.ref?'Referansen står på brettet. Finn tonen du hører.':'Finn tonen du hører.'}</p><p class="zn mut">${zdesc(L)}</p>`;
- $('#ngp').innerHTML=h}
+ $('#ngp').innerHTML=h;$('#rpw').hidden=N.k!=='r';$('#ngp').classList.toggle('sm',N.k==='r')}
 function showAll(s,f){if(!N.done)return false;if(N.k==='i')return N.okp.includes(s+','+f);if(N.k==='n'&&N.L.m==='l')return(TU[s]+f)%12===N.pc&&(N.ts==null||s===N.ts);return TU[s]+f===N.tm}
-function renderNB(){const L=N.L,rows=[];for(let f=L.lo;f<=L.hi;f++)rows.push(f);const nbt=$('#nb').getBoundingClientRect().top+scrollY,av=innerHeight-nbt-34-(L.lo===0?7:0)-Math.max(10,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0),H=Math.max(28,Math.min(54,Math.floor(av/rows.length)));
+function renderNB(){const L=N.L,rows=[];for(let f=L.lo;f<=L.hi;f++)rows.push(f);const nbt=$('#nb').getBoundingClientRect().top+scrollY,av=innerHeight-nbt-34-(L.lo===0?7:0)-(N.k==='r'&&!$('#rpw').hidden?$('#rpw').offsetHeight:0)-Math.max(10,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0),H=Math.max(28,Math.min(54,Math.floor(av/rows.length)));
  const wp=N.k==='i'&&L.str.includes(3)&&L.str.includes(4);let h='<div></div>'+SN.map((x,s)=>`<div class="sn${wp&&s===4?' wp':''}">${x}</div>`).join('');
  rows.forEach(f=>{h+=`<div class="fn${[3,5,7,9,12].includes(f)?' in':''}${f===0?' op':''}" style="--h:${H}px">${f||''}</div>`;
   for(let s=0;s<6;s++){const act=N.ts!=null?s===N.ts:L.str.includes(s),k=s+','+f,mk=N.marks[k],m=TU[s]+f,iv=N.k==='i'&&N.ref,lab=iv?ivl(m-mid(N.ref)):nm(m%12,N.fl);let c='';
