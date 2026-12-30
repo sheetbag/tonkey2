@@ -43,6 +43,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Gr
 .go{margin-top:4px;min-height:56px;border:0;border-radius:999px;background:#F1BF1C;color:#17161A;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
 .go.alt{background:none;color:var(--bg);box-shadow:inset 0 0 0 2px #4A4650;min-height:48px;font-size:16px}
 .donebox{display:flex;align-items:center;gap:10px;font-weight:700}
+.gk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:16px;color:inherit;text-decoration:none}.gk b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.15}.gk small{font-size:14px;font-weight:600;color:var(--mut)}.gd{display:grid;grid-template-columns:18px 18px;gap:4px}.gd i{height:18px;border-radius:50%}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .card .k{font-size:13px;font-weight:700;color:var(--mut)}
@@ -94,6 +95,7 @@ function render(){
 <div class="pills"><div class="pill s ${sn.n?'':'off'}" aria-label="Streak: ${streakTxt}">${FLAME}${streakTxt}</div><div class="pill f" aria-label="${TK.data().st.frz} streakfrys">${SNOW}${TK.data().st.frz}</div></div></div>
 <div class="wk">${wk}</div>${lost}
 <section class="okt" aria-label="Dagens økt"><div class="hd"><h1>Dagens økt</h1><span class="meta">ca. ${G} min · ${o.st.length} stasjoner</span></div><ul class="sts">${sts}</ul>${btn}</section>
+<a class="gk" href="gitar/"><span class="gd" aria-hidden="true"><i style="background:#F1BF1C"></i><i style="background:#E4432D"></i><i style="background:#2D5AD6"></i><i style="background:#2E9C5A"></i></span><span><b>Gitarøkta</b><small>12 min med gitaren i fanget</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
 <div class="two">
 <div class="card"><span class="k">Du mot forrige uke</span><div class="xb"><i style="width:${Math.round(xa/mx*80)}%;background:#E4432D"></i><b>${xa}</b></div><div class="xb"><i style="width:${Math.round(xb/mx*80)}%;background:#C9BFAC"></i><b class="mut" style="color:var(--mut)">${xb}</b></div><p>${vs}</p></div>
 <div class="card"><span class="k">I dag</span><div class="ring"><b>${min}<span style="font-size:14px;color:var(--mut)"> / ${G} min</span></b></div><p>${d.xp} XP${d.done?' · dagsmålet nådd':` · ${Math.max(0,G-min)} min igjen til målet`}</p></div>

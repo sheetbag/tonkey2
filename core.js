@@ -51,6 +51,8 @@ function ans(id, label, ok, sec, xp, goal) {
   const tc = TOUCH[id] || (TOUCH[id] = [0, 0]); tc[0] += ok ? 1 : 0; tc[1]++;
   checkDone(); save();
 }
+/* tid og XP fra øving uten svar (Gitarøkta) */
+function addTime(sec, xp) { reload(); const d = day(); d.sec += sec; d.xp += xp || 0; checkDone(); save(); }
 /* repetisjon: kalles når en runde/stasjon er ferdig */
 function flush() {
   const t = today();
@@ -302,5 +304,5 @@ importOld();
 /* ---------- offline ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register(ROOT + 'sw.js').catch(() => {});
 
-window.TK = { root: ROOT, reload, today, ans, flush, plan, startOkt, station, stationDone, leave, gate, streakNow, week, xpWeek, xpUntilNow, ear, stronger, strength, day, data: () => D, save, GOAL_MIN, fnId, fnLabel, ZN, DGN, GAME };
+window.TK = { root: ROOT, reload, today, ans, addTime, flush, plan, startOkt, station, stationDone, leave, gate, streakNow, week, xpWeek, xpUntilNow, ear, stronger, strength, day, data: () => D, save, GOAL_MIN, fnId, fnLabel, ZN, DGN, GAME };
 })();

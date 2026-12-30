@@ -8,5 +8,6 @@ Personlig, daglig gehørtrening for gitarister.
 - `sw.js` – offline (nettverk først, cache som reserve)
 - `formogfarge/` – Form & Farge, Finn noten, Finn tonen og Intervaller
 - `bunnlinja/` – Bunnlinja
+- `gitar/` – Gitarøkta: 12 minutter gitarøving med klokke (oppvarming, lyntest, dagens pilar, musikk). `innhold.js` har stoffet, `lyd.js` metronom og backing, `okt.js` flyten. Fremgang i `gitar.v1`
 
 Spillene kan kjøres som stasjoner i en økt med `?okt=<nr>`. Alt lagres i nettleseren (`localStorage`).
