@@ -147,5 +147,5 @@ function shapesFor(p, bk, key) {
     return { n: ok[0], name: p === 'tri' ? chord(pc, tq) : chord(pc, sq) };
   });
 }
-window.GI = { TU, Q, PIL, IT, WU, BK, TASK, nn, chord, place, keysFor, anchorName, anchorWord, shapesFor };
+window.GI = { stack, INV, SUF, isMin, TU, Q, PIL, IT, WU, BK, TASK, nn, chord, place, keysFor, anchorName, anchorWord, shapesFor };
 })();

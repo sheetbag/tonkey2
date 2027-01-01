@@ -1,7 +1,7 @@
 /* Tonkey offline: nettverk først (så du alltid får nyeste versjon), cache som reserve. */
 const C = 'tonkey-v1';
 const CORE = ['./', 'index.html', 'okt.html', 'core.js', 'manifest.webmanifest',
-  'formogfarge/', 'bunnlinja/', 'gitar/', 'gitar/innhold.js', 'gitar/lyd.js', 'gitar/okt.js', 'icons/ff-192.png', 'icons/bl-192.png', 'icons/ff-512.png'];
+  'formogfarge/', 'bunnlinja/', 'gitar/', 'gitar/innhold.js', 'gitar/lyd.js', 'gitar/okt.js', 'gitar/spilldata.js', 'gitar/spill.js', 'icons/ff-192.png', 'icons/bl-192.png', 'icons/ff-512.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

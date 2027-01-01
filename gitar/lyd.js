@@ -57,7 +57,7 @@ function start(o) {
 }
 const metro = (bpm, see, per = 1) => start({ bpm, per, see, play: (i, t, b, g) => { if (i % per === 0) click(t, i % (4 * per) === 0, g); } });
 let KEYS = 1;
-function voic(root, q) { const e = { maj: [0, 4, 7], maj7: [4, 7, 11, 14], 7: [4, 10, 14], m7: [3, 7, 10, 14], m7b5: [0, 3, 6, 10] }[q]; return e.map(x => { let m = root + x; while (m > 67) m -= 12; while (m < 55) m += 12; return m; }); }
+function voic(root, q) { const e = { maj: [0, 4, 7], min: [0, 3, 7], maj7: [4, 7, 11, 14], 7: [4, 10, 14], m7: [3, 7, 10, 14], m7b5: [0, 3, 6, 10] }[q]; return e.map(x => { let m = root + x; while (m > 67) m -= 12; while (m < 55) m += 12; return m; }); }
 function band(bk, key, bpm, see) {
   const N = bk.ch.length, sw = bk.st === 'swing', per = sw ? 2 : 4, bar = 4 * per;
   const R = bk.ch.map(([d]) => { let m = 36 + (key + d) % 12; if (m < 40) m += 12; return m; });
@@ -79,6 +79,43 @@ function band(bk, key, bpm, see) {
     }
   } });
 }
+/* lett trommegroove til Tempotrappa: åttendeler, tempo kan endres underveis */
+const groove = (bpm, see) => start({ bpm, per: 2, see, play(i, t, b, g) { const s = i % 8; if (i < 8) { if (s % 2 === 0) click(t, s === 0, g); return; } hat(t, s % 2 ? .5 : .9, .045, g); if (s === 0 || s === 5) kick(t, s ? .7 : 1, g); if (s === 2 || s === 6) snare(t, .8, g); } });
+function strum(notes) { const a = ac(); if (shapeG) shapeG.gain.setTargetAtTime(0, a.currentTime, .03); const g = shapeG = a.createGain(); g.gain.value = .55; g.connect(M); notes.forEach((x, j) => { const k = ks(GI.TU[x.s] + x.f), s = a.createBufferSource(); s.buffer = k.b; s.playbackRate.value = k.r; s.connect(g); s.start(a.currentTime + .03 + j * .025); }); }
+/* ok(n): lyden stiger jo flere på rad */
+function ok(n) { const a = ac(), t = a.currentTime + .02, P = [0, 2, 4, 7, 9, 12, 14, 16, 19], b = 76 + P[Math.min(Math.max(n - 1, 0), P.length - 1)]; [0, 7].forEach((x, j) => env(osc('triangle', hz(b + x), t + j * .07, .25), t + j * .07, .11, .25).connect(M)); }
+function bad() { const a = ac(), t = a.currentTime + .01, o = osc('triangle', 150, t, .22); o.frequency.exponentialRampToValueAtTime(80, t + .2); env(o, t, .25, .22).connect(M); }
+
+/* mikrofon: samme tonegjenkjenning som i Finn noten */
+let MS = null, LI = 0;
+function pitch(x, sr) {
+  const n = x.length; let e = 0; for (let i = 0; i < n; i++) e += x[i] * x[i]; const rms = Math.sqrt(e / n); if (rms < .005) return [0, rms];
+  const minL = Math.floor(sr / 1400), maxL = Math.min(Math.floor(sr / 70), n >> 1), ns = new Float32Array(maxL + 2);
+  for (let L = minL; L <= maxL + 1; L++) { let r = 0, m = 0; for (let i = 0; i < n - L; i++) { const a = x[i], b = x[i + L]; r += a * b; m += a * a + b * b; } ns[L] = m ? 2 * r / m : 0; }
+  let L = minL; while (L < maxL && ns[L] > 0) L++; const pk = []; let pos = false, bi = 0, bv = -1, mx = 0;
+  for (; L <= maxL; L++) { if (ns[L] > 0) { pos = true; if (ns[L] > bv) { bv = ns[L]; bi = L; } } else if (pos) { pk.push([bi, bv]); mx = Math.max(mx, bv); pos = false; bv = -1; } }
+  if (!pk.length || mx < .65) return [0, rms]; const p = pk.find(q => q[1] >= .88 * mx)[0], a = ns[p - 1], b = ns[p], c = ns[p + 1], d = a - 2 * b + c, sh = d ? (a - c) / (2 * d) : 0;
+  return [sr / (p + sh), rms];
+}
+async function micOn() {
+  ac(); if (MS) return true;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw 0;
+    try { navigator.audioSession && (navigator.audioSession.type = 'play-and-record'); } catch (e) {}
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const an = AC.createAnalyser(); an.fftSize = 2048; const src = AC.createMediaStreamSource(st); src.connect(an); MS = { st, an, src, buf: new Float32Array(2048) }; return true;
+  } catch (e) { try { navigator.audioSession && (navigator.audioSession.type = 'playback'); } catch (_) {} return false; }
+}
+function micOff() { clearInterval(LI); if (MS) { MS.st.getTracks().forEach(t => t.stop()); MS.src.disconnect(); MS = null; try { navigator.audioSession && (navigator.audioSession.type = 'playback'); } catch (e) {} } }
+/* cb(midi, antall like målinger på rad, nytt anslag) */
+function listen(cb) {
+  clearInterval(LI); if (!MS) return; let last = -1, cnt = 0, prev = 0, on = false;
+  LI = setInterval(() => {
+    if (!MS) return; MS.an.getFloatTimeDomainData(MS.buf); const [f, rms] = pitch(MS.buf, AC.sampleRate);
+    if (rms > Math.max(.01, prev * 1.5)) on = true; prev = rms * .5 + prev * .5; if (!f) { cnt = 0; last = -1; return; }
+    const m = Math.round(69 + 12 * Math.log2(f / 440)); if (m === last) cnt++; else { last = m; cnt = 1; } if (cb(m, cnt, on)) on = false;
+  }, 30);
+}
 function chime(end) { const a = ac(), t = a.currentTime + .03; (end ? [0, 4, 7, 12] : [0, 7]).forEach((x, j) => env(osc('triangle', hz(76 + x), t + j * .1, .6), t + j * .1, .16, .6).connect(M)); }
-window.LYD = { ac, stop, metro, band, shape, chime, bpm: b => { if (seq) seq.bpm = b; }, keys: v => v == null ? KEYS : (KEYS = v), on: () => !!seq, suspend: () => AC && AC.suspend() };
+window.LYD = { ac, stop, metro, groove, band, shape, strum, ok, bad, chime, micOn, micOff, listen, unlisten: () => clearInterval(LI), bpm: b => { if (seq) seq.bpm = b; }, keys: v => v == null ? KEYS : (KEYS = v), on: () => !!seq, suspend: () => AC && AC.suspend() };
 })();

@@ -27,6 +27,7 @@ function test() {
 }
 function rate(id, r) {
   const o = S.it[id] || (S.it[id] = { n: 0, iv: 0, s: 0, due: T, last: '' });
+  if (o.n && o.last === T && o.s === 2 && r === 2) return; // allerede godkjent i dag
   o.n++; o.s = r; o.last = T; o.iv = r === 2 ? (o.iv ? Math.min(60, Math.round(o.iv * 2.3)) : 3) : r === 1 ? 2 : 1; o.due = addD(T, o.iv); save();
 }
 /* aldri samme pilar to økter på rad, så du ikke blir hengende */
@@ -42,8 +43,8 @@ const nextWU = () => least(GI.WU, S.wu), nextBK = () => least(GI.BK.slice(0, Mat
 /* ---------- gripebrett ---------- */
 const CL = ['#E4432D', '#EE8B2A', '#EE8B2A', '#F1BF1C', '#F1BF1C', '#2E9C5A', '#2D5AD6', '#2D5AD6', '#7A4FCF', '#7A4FCF', '#DB5A9C', '#DB5A9C'];
 const LB = ['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
-function box(n, gh = [], H = 34) {
-  const fr = [...n, ...gh].map(x => x.f), hi = Math.max(...fr), pos = fr.filter(f => f > 0); let lo = Math.min(...pos); if (hi <= 4 || fr.includes(0)) lo = 1;
+function box(n, gh = [], H = 34, all = []) {
+  const fr = [...n, ...gh, ...all].map(x => x.f), hi = Math.max(...fr), pos = fr.filter(f => f > 0); let lo = Math.min(...pos); if (hi <= 4 || fr.includes(0)) lo = 1;
   const rows = Math.max(4, hi - lo + 1), W = 32, X = s => 30 + s * W, Y = f => f === 0 ? 14 : 28 + (f - lo + .5) * H; let g = '';
   for (let j = 0; j <= rows; j++) g += `<line x1="${X(0)}" x2="${X(5)}" y1="${28 + j * H}" y2="${28 + j * H}" stroke="#17161A" stroke-width="${j === 0 && lo === 1 ? 6 : 1.5}" opacity="${j === 0 && lo === 1 ? 1 : .35}"/>`;
   for (let s = 0; s < 6; s++) g += `<line x1="${X(s)}" x2="${X(s)}" y1="28" y2="${28 + rows * H}" stroke="#17161A" stroke-width="${2.4 - s * .25}" opacity=".55"/>`;
@@ -53,17 +54,17 @@ function box(n, gh = [], H = 34) {
   return `<svg viewBox="0 0 208 ${36 + rows * H}" role="img" aria-label="Gripebrett">${g}</svg>`;
 }
 const figs = {}; let fid = 0;
-function fig(n, cap, o = {}) { const id = ++fid; figs[id] = { n, down: o.down }; return `<figure data-f="${id}" role="button" tabindex="0" aria-label="Hør ${cap || 'formen'}">${cap ? `<figcaption>${cap}</figcaption>` : ''}${box(n, o.gh, o.H)}</figure>`; }
+function fig(n, cap, o = {}) { const id = ++fid; figs[id] = { n, down: o.down }; return `<figure data-f="${id}" role="button" tabindex="0" aria-label="Hør ${cap || 'formen'}">${cap ? `<figcaption>${cap}</figcaption>` : ''}${box(n, o.gh, o.H, o.all)}</figure>`; }
 document.addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f && figs[f.dataset.f] && !figs[f.dataset.f].mute) LYD.shape(figs[f.dataset.f].n, figs[f.dataset.f].down); });
 
 /* ---------- start ---------- */
 function home() {
-  const w = nextWU(), b = nextBK(), sat = p => GI.IT.filter(x => x.p === p && st(x.id) && st(x.id).s === 2).length;
-  $('#s').hidden = true; $('#h').hidden = false; $('#o').innerHTML = '';
+  const w = nextWU(), b = nextBK(); document.title = 'Tonkey · Gitarøkta'; E = null;
+  $('#s').hidden = $('#g').hidden = true; $('#h').hidden = false; $('#o').innerHTML = '';
   $('#h').innerHTML = `<div class="tp"><button class="ico" id="bk" aria-label="Til Tonkey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>Tonkey</div>
 <section class="hero"><h1>Gitarøkta</h1><ol>${[w.t, 'Seks kort på tvers av pilarene', 'Velges ut fra lyntesten', b.t].map((x, i) => `<li><i style="background:${PART[i].c}"></i><span>${PART[i].t}<small>${x}</small></span><em>${PART[i].s / 60} min</em></li>`).join('')}</ol><button class="btn y" id="go">Start økta</button></section>
-<section class="pil"><h2 class="sub">Dette sitter</h2>${PK.map(p => { const n = GI.IT.filter(x => x.p === p).length, k = sat(p); return `<div>${GI.PIL[p].n}<u><i style="width:${k / n * 100}%;background:${GI.PIL[p].c}"></i></u><b>${k}/${n}</b></div>`; }).join('')}</section>
-<p class="mut" style="font-size:14px">${S.n ? `${S.n} ${S.n === 1 ? 'økt' : 'økter'} gjennomført. ` : ''}Klokka tar deg videre av seg selv. Tiden teller med i Tonkey-streaken.</p>`;
+${SPILL.cards()}
+<p class="mut" style="font-size:14px">${S.n ? `${S.n} ${S.n === 1 ? 'økt' : 'økter'} gjennomført. ` : ''}Spillene og Gitarøkta deler fremgang: Det du bommer på her, kommer tilbake i lyntesten. All tid teller med i Tonkey-streaken.</p>`;
   $('#bk').onclick = () => location.href = TK.root;
   $('#go').onclick = begin;
 }
@@ -177,10 +178,11 @@ function finish() {
   const sn = TK.streakNow(), f = E.foc.it; $('#s').hidden = true; $('#h').hidden = false; setC('#E4432D', '#fff');
   $('#h').innerHTML = `<section class="hero" style="margin-top:18px"><h1>Ferdig for i dag</h1><p>+${E.xp} XP${sn.n ? ` · ${sn.n} ${sn.n === 1 ? 'dag' : 'dager'} på rad` : ''}. I dag fikk ${GI.PIL[f.p].n.toLowerCase()} mest tid. Neste gang blir det en annen pilar.</p></section>
 ${E.res.length ? `<section class="sm"><h2 class="sub">Lyntesten</h2>${E.res.map(x => `<div><p>${x.it.title(x.pc)}<br><small class="mut" style="font-weight:500">${x.it.sub}</small></p><span class="R${x.r}">${RT[x.r]}</span></div>`).join('')}</section>` : ''}
-<div style="flex:1"></div><button class="btn" id="ok">Ferdig</button><button class="btn alt" id="mo">Litt mer musikk · 4 min</button>`;
+<div style="flex:1"></div><button class="btn" id="ok">Ferdig</button><button class="btn alt" id="sp">Spill ${SPD.SP[E.foc.it.p].n} · nivå ${SPILL.next(E.foc.it.p) + 1}</button><button class="btn alt" id="mo">Litt mer musikk · 4 min</button>`;
+  $('#sp').onclick = () => { E = null; location.hash = f.p; };
   scrollTo(0, 0); $('#ok').onclick = () => location.href = TK.root;
   $('#mo').onclick = () => { E.done = 0; E.bonus = 1; LYD.ac(); wake(); $('#h').hidden = true; $('#s').hidden = false; lastT = performance.now(); raf = setInterval(tick, 100); part(3); };
 }
+window.GO = { S, save, rate, fig, figs, setC, wake, home, T, unwake: () => { if (wl) wl.release().catch(() => {}); }, busy: () => !!(E && !E.done) };
 window.__G = { get E() { return E; }, S: () => S, test, focus };
-home();
 })();
